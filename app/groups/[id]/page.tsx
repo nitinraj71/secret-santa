@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { useAuthenticator } from '@aws-amplify/ui-react';
 import { client } from '@/lib/amplify-client';
+import { WishlistSection } from '@/components/WishlistSection';
 import type { Schema } from '@/amplify/data/resource';
 
 type Group = Schema['Group']['type'];
@@ -98,9 +99,8 @@ export default function GroupDetailPage() {
 
     setSavingExclusion(true);
     try {
-      const { data, errors } = await client.models.Exclusion.create({
+      const { data, errors } = await client.mutations.addExclusion({
         groupId: group.id,
-        organizerId: user.userId,
         memberAId,
         memberBId,
       });
@@ -190,6 +190,8 @@ export default function GroupDetailPage() {
           </div>
         </section>
       )}
+
+      <WishlistSection groupId={group.id} />
 
       <section className="rounded-lg border border-zinc-200 bg-white p-6">
         <h2 className="text-lg font-semibold text-zinc-900">
