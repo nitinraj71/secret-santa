@@ -37,6 +37,9 @@ export const handler: Schema['addExclusion']['functionHandler'] = async (event) 
   if (group.organizerId !== sub) {
     throw new Error('Only the group organizer can add exclusions.');
   }
+  if (group.status !== 'open') {
+    throw new Error('Exclusions cannot be added after the draw.');
+  }
 
   const { data: members, errors: memberErrors } =
     await client.models.Member.listMemberByGroupId({ groupId });
@@ -44,10 +47,10 @@ export const handler: Schema['addExclusion']['functionHandler'] = async (event) 
     throw new Error(memberErrors[0].message);
   }
 
-  const activeIds = new Set(
-    (members ?? []).filter((m) => m.status === 'active').map((m) => m.id)
+  const activeUserIds = new Set(
+    (members ?? []).filter((m) => m.status === 'active').map((m) => m.userId)
   );
-  if (!activeIds.has(memberAId) || !activeIds.has(memberBId)) {
+  if (!activeUserIds.has(memberAId) || !activeUserIds.has(memberBId)) {
     throw new Error('Both members must be active members of this group.');
   }
 

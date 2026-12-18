@@ -11,6 +11,7 @@ import type { Schema } from '@/amplify/data/resource';
 type Group = Schema['Group']['type'];
 type Member = Schema['Member']['type'];
 type Exclusion = Schema['Exclusion']['type'];
+type Assignment = Schema['Assignment']['type'];
 
 export default function GroupDetailPage() {
   const params = useParams<{ id: string }>();
@@ -20,6 +21,8 @@ export default function GroupDetailPage() {
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [exclusions, setExclusions] = useState<Exclusion[]>([]);
+  const [myAssignment, setMyAssignment] = useState<Assignment | null>(null);
+
   const [memberAId, setMemberAId] = useState('');
   const [memberBId, setMemberBId] = useState('');
   const [copied, setCopied] = useState(false);
@@ -28,7 +31,23 @@ export default function GroupDetailPage() {
   const [exclusionError, setExclusionError] = useState<string | null>(null);
   const [savingExclusion, setSavingExclusion] = useState(false);
 
+  const [confirmingDraw, setConfirmingDraw] = useState(false);
+  const [runningDraw, setRunningDraw] = useState(false);
+  const [drawError, setDrawError] = useState<string | null>(null);
+  const [drawSuccess, setDrawSuccess] = useState<string | null>(null);
+
   const isOrganizer = Boolean(group && user?.userId && group.organizerId === user.userId);
+  const isDrawn = group?.status === 'drawn';
+  const activeMembers = members.filter((m) => m.status === 'active');
+
+  const loadMyAssignment = useCallback(async (gId: string, userId: string) => {
+    const { data, errors } = await client.models.Assignment.get({
+      id: `${gId}_${userId}`,
+    });
+    if (!errors?.length && data) {
+      setMyAssignment(data);
+    }
+  }, []);
 
   const loadData = useCallback(async () => {
     setError(null);
@@ -55,12 +74,16 @@ export default function GroupDetailPage() {
           setExclusions(exclusionsRes.data ?? []);
         }
       }
+
+      if (user?.userId && groupRes.data.status === 'drawn') {
+        await loadMyAssignment(groupRes.data.id, user.userId);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load group.');
     } finally {
       setLoading(false);
     }
-  }, [groupId, user?.userId]);
+  }, [groupId, user?.userId, loadMyAssignment]);
 
   useEffect(() => {
     loadData();
@@ -118,8 +141,12 @@ export default function GroupDetailPage() {
   }
 
   async function handleDeleteExclusion(id: string) {
+    if (!group) return;
     setExclusionError(null);
-    const { errors } = await client.models.Exclusion.delete({ id });
+    const { errors } = await client.mutations.removeExclusion({
+      groupId: group.id,
+      exclusionId: id,
+    });
     if (errors?.length) {
       setExclusionError(errors[0].message);
       return;
@@ -127,8 +154,32 @@ export default function GroupDetailPage() {
     setExclusions((prev) => prev.filter((ex) => ex.id !== id));
   }
 
-  function memberName(memberId: string): string {
-    return members.find((m) => m.id === memberId)?.displayName ?? 'Unknown member';
+  async function handleRunDraw() {
+    if (!group || !user?.userId) return;
+    setDrawError(null);
+    setDrawSuccess(null);
+    setRunningDraw(true);
+
+    try {
+      const { data, errors } = await client.mutations.runDraw({
+        groupId: group.id,
+      });
+      if (errors?.length || !data?.ok) {
+        throw new Error(errors?.[0]?.message ?? 'Failed to run the draw.');
+      }
+      setConfirmingDraw(false);
+      setDrawSuccess(`Draw complete! Assignments created for ${data.memberCount} members.`);
+      setGroup((prev) => (prev ? { ...prev, status: 'drawn' } : prev));
+      await loadMyAssignment(group.id, user.userId);
+    } catch (err) {
+      setDrawError(err instanceof Error ? err.message : 'Failed to run the draw.');
+    } finally {
+      setRunningDraw(false);
+    }
+  }
+
+  function memberNameByUserId(userId: string): string {
+    return members.find((m) => m.userId === userId)?.displayName ?? 'Legacy / unknown member';
   }
 
   if (loading) {
@@ -147,6 +198,8 @@ export default function GroupDetailPage() {
       </div>
     );
   }
+
+  const gifteeName = myAssignment ? memberNameByUserId(myAssignment.gifteeId) : null;
 
   return (
     <div className="space-y-8">
@@ -168,7 +221,74 @@ export default function GroupDetailPage() {
         </div>
       </div>
 
-      {isOrganizer && (
+      <section className="rounded-lg border border-zinc-200 bg-white p-5 space-y-3">
+        <p className="text-sm font-medium text-zinc-800">
+          {isDrawn ? 'Draw complete' : 'Waiting for the organizer to run the draw'}
+        </p>
+
+        {drawSuccess && (
+          <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+            {drawSuccess}
+          </div>
+        )}
+
+        {isDrawn && gifteeName && (
+          <div className="rounded-md border border-red-200 bg-red-50 p-4 text-base font-semibold text-red-900">
+            You are Santa for {gifteeName}
+          </div>
+        )}
+
+        {isOrganizer && !isDrawn && (
+          <div className="space-y-3 pt-1">
+            {drawError && (
+              <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {drawError}
+              </div>
+            )}
+
+            {!confirmingDraw ? (
+              <button
+                type="button"
+                disabled={runningDraw}
+                onClick={() => {
+                  setDrawError(null);
+                  setConfirmingDraw(true);
+                }}
+                className="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+              >
+                Run the draw
+              </button>
+            ) : (
+              <div className="rounded-md border border-amber-200 bg-amber-50 p-4 space-y-3">
+                <p className="text-sm font-medium text-amber-900">
+                  This can&apos;t be undone. Members: {activeMembers.length}. Exclusions:{' '}
+                  {exclusions.length}.
+                </p>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    disabled={runningDraw}
+                    onClick={handleRunDraw}
+                    className="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+                  >
+                    {runningDraw ? 'Running draw...' : 'Confirm & Run Draw'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={runningDraw}
+                    onClick={() => setConfirmingDraw(false)}
+                    className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {isOrganizer && !isDrawn && (
         <section className="rounded-lg border border-red-200 bg-red-50/60 p-5">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-red-800">
             Organizer Invite Code
@@ -219,7 +339,7 @@ export default function GroupDetailPage() {
         </ul>
       </section>
 
-      {isOrganizer && (
+      {isOrganizer && !isDrawn && (
         <section className="rounded-lg border border-zinc-200 bg-white p-6 space-y-4">
           <div>
             <h2 className="text-lg font-semibold text-zinc-900">Exclusions (Organizer Only)</h2>
@@ -235,7 +355,7 @@ export default function GroupDetailPage() {
             </div>
           )}
 
-          {members.length < 2 ? (
+          {activeMembers.length < 2 ? (
             <p className="text-sm text-zinc-500">
               Wait for at least one more member to join before adding exclusions.
             </p>
@@ -252,8 +372,8 @@ export default function GroupDetailPage() {
                   className="mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm"
                 >
                   <option value="">Select member...</option>
-                  {members.map((m) => (
-                    <option key={m.id} value={m.id}>
+                  {activeMembers.map((m) => (
+                    <option key={m.id} value={m.userId}>
                       {m.displayName}
                     </option>
                   ))}
@@ -271,8 +391,8 @@ export default function GroupDetailPage() {
                   className="mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm"
                 >
                   <option value="">Select member...</option>
-                  {members.map((m) => (
-                    <option key={m.id} value={m.id}>
+                  {activeMembers.map((m) => (
+                    <option key={m.id} value={m.userId}>
                       {m.displayName}
                     </option>
                   ))}
@@ -294,9 +414,9 @@ export default function GroupDetailPage() {
               {exclusions.map((ex) => (
                 <li key={ex.id} className="flex items-center justify-between py-2.5 text-sm">
                   <span>
-                    <span className="font-medium">{memberName(ex.memberAId)}</span>
+                    <span className="font-medium">{memberNameByUserId(ex.memberAId)}</span>
                     {' '}&#8596;{' '}
-                    <span className="font-medium">{memberName(ex.memberBId)}</span>
+                    <span className="font-medium">{memberNameByUserId(ex.memberBId)}</span>
                   </span>
                   <button
                     type="button"

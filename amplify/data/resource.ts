@@ -3,6 +3,8 @@ import { createGroup } from './create-group/resource';
 import { joinGroup } from './join-group/resource';
 import { createWishlistItem } from './create-wishlist-item/resource';
 import { createExclusion } from './create-exclusion/resource';
+import { removeExclusion } from './remove-exclusion/resource';
+import { runDraw } from './run-draw/resource';
 
 const schema = a.schema({
   Group: a
@@ -51,7 +53,7 @@ const schema = a.schema({
     })
     .secondaryIndexes((index) => [index('groupId')])
     .authorization((allow) => [
-      allow.ownerDefinedIn('organizerId').identityClaim('sub').to(['read', 'delete']),
+      allow.ownerDefinedIn('organizerId').identityClaim('sub').to(['read']),
     ]),
 
   WishlistItem: a
@@ -80,16 +82,35 @@ const schema = a.schema({
 
   Assignment: a
     .model({
-      groupId: a.id().required(),
-      santaId: a.string().required(),
-      gifteeId: a.string().required(),
+      groupId: a
+        .id()
+        .required()
+        .authorization((allow) => [
+          allow.ownerDefinedIn('santaId').identityClaim('sub').to(['read']),
+        ]),
+      santaId: a
+        .string()
+        .required()
+        .authorization((allow) => [
+          allow.ownerDefinedIn('santaId').identityClaim('sub').to(['read']),
+        ]),
+      gifteeId: a
+        .string()
+        .required()
+        .authorization((allow) => [
+          allow.ownerDefinedIn('santaId').identityClaim('sub').to(['read']),
+        ]),
     })
-    .disableOperations(['mutations'])
+    .secondaryIndexes((index) => [index('groupId')])
     .authorization((allow) => [
       // Read-only by the Santa; no client can create, update, or delete.
-      // Feature 4 will add allow.resource(drawFunction) here.
       allow.ownerDefinedIn('santaId').identityClaim('sub').to(['read']),
     ]),
+
+  DrawResult: a.customType({
+    ok: a.boolean().required(),
+    memberCount: a.integer().required(),
+  }),
 
   createSantaGroup: a
     .mutation()
@@ -135,11 +156,32 @@ const schema = a.schema({
     .returns(a.ref('Exclusion'))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(createExclusion)),
+
+  removeExclusion: a
+    .mutation()
+    .arguments({
+      groupId: a.id().required(),
+      exclusionId: a.id().required(),
+    })
+    .returns(a.ref('Exclusion'))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(removeExclusion)),
+
+  runDraw: a
+    .mutation()
+    .arguments({
+      groupId: a.id().required(),
+    })
+    .returns(a.ref('DrawResult'))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(runDraw)),
 }).authorization((allow) => [
   allow.resource(createGroup),
   allow.resource(joinGroup),
   allow.resource(createWishlistItem),
   allow.resource(createExclusion),
+  allow.resource(removeExclusion),
+  allow.resource(runDraw),
 ]);
 
 export type Schema = ClientSchema<typeof schema>;
