@@ -15,6 +15,7 @@ type Group = Schema['Group']['type'];
 type Member = Schema['Member']['type'];
 type Exclusion = Schema['Exclusion']['type'];
 type Notification = Schema['Notification']['type'];
+type GiftProgressResult = Schema['GiftProgressResult']['type'];
 
 export default function GroupDetailPage() {
   const params = useParams<{ id: string }>();
@@ -26,6 +27,7 @@ export default function GroupDetailPage() {
   const [exclusions, setExclusions] = useState<Exclusion[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [hasGifteeChanged, setHasGifteeChanged] = useState(false);
+  const [giftProgress, setGiftProgress] = useState<GiftProgressResult | null>(null);
   const [revealKey, setRevealKey] = useState(0);
 
   const [memberAId, setMemberAId] = useState('');
@@ -53,6 +55,13 @@ export default function GroupDetailPage() {
   const myMember = members.find((m) => m.userId === user?.userId);
   const isDropped = myMember?.status === 'dropped';
 
+  const loadProgress = useCallback(async (gId: string) => {
+    const { data, errors } = await client.queries.getGiftProgress({ groupId: gId });
+    if (!errors?.length && data) {
+      setGiftProgress(data);
+    }
+  }, []);
+
   const loadData = useCallback(async () => {
     setError(null);
     try {
@@ -77,6 +86,9 @@ export default function GroupDetailPage() {
         if (!exclusionsRes.errors?.length) {
           setExclusions(exclusionsRes.data ?? []);
         }
+        if (groupRes.data.status === 'drawn') {
+          await loadProgress(groupRes.data.id);
+        }
       }
 
       if (user?.userId) {
@@ -92,7 +104,7 @@ export default function GroupDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [groupId, user?.userId]);
+  }, [groupId, user?.userId, loadProgress]);
 
   useEffect(() => {
     loadData();
@@ -179,6 +191,7 @@ export default function GroupDetailPage() {
       setConfirmingDraw(false);
       setDrawSuccess(`Draw complete! Assignments created for ${data.memberCount} members.`);
       setGroup((prev) => (prev ? { ...prev, status: 'drawn' } : prev));
+      await loadProgress(group.id);
     } catch (err) {
       setDrawError(err instanceof Error ? err.message : 'Failed to run the draw.');
     } finally {
@@ -313,7 +326,50 @@ export default function GroupDetailPage() {
           </div>
         )}
 
-        {isDrawn && !isDropped && <RevealCard key={revealKey} groupId={group.id} />}
+        {isDrawn && !isDropped && (
+          <RevealCard
+            key={revealKey}
+            groupId={group.id}
+            onStatusUpdated={() => {
+              if (isOrganizer) loadProgress(group.id);
+            }}
+          />
+        )}
+
+        {isOrganizer && isDrawn && giftProgress && (
+          <div className="rounded-md border border-zinc-200 bg-zinc-50 p-4 space-y-2">
+            <div className="flex items-center justify-between text-xs font-semibold text-zinc-800">
+              <span>Organizer Gift Progress (Counts Only)</span>
+              <span>
+                {giftProgress.bought + giftProgress.wrapped + giftProgress.delivered} of{' '}
+                {giftProgress.total} gifts bought
+              </span>
+            </div>
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-200">
+              <div
+                className="h-full bg-emerald-600 transition-all"
+                style={{
+                  width: `${
+                    giftProgress.total > 0
+                      ? Math.round(
+                          ((giftProgress.bought +
+                            giftProgress.wrapped +
+                            giftProgress.delivered) /
+                            giftProgress.total) *
+                            100
+                        )
+                      : 0
+                  }%`,
+                }}
+              />
+            </div>
+            <p className="text-xs text-zinc-600">
+              Not started: {giftProgress.notStarted} &middot; Bought: {giftProgress.bought}{' '}
+              &middot; Wrapped: {giftProgress.wrapped} &middot; Delivered:{' '}
+              {giftProgress.delivered}
+            </p>
+          </div>
+        )}
 
         {isDrawn && !isDropped && !isOrganizer && user?.userId && (
           <div className="pt-2">
