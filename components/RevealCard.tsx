@@ -22,6 +22,51 @@ export function RevealCard({ groupId }: { groupId: string }) {
   const [loadingIdeas, setLoadingIdeas] = useState(false);
   const [ideasError, setIdeasError] = useState<string | null>(null);
 
+  const [revealChecked, setRevealChecked] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [justRevealed, setJustRevealed] = useState(false);
+
+  const storageKey = `secret_santa_revealed_${groupId}`;
+
+  useEffect(() => {
+    try {
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) {
+        setRevealed(true);
+        setRevealChecked(true);
+        return;
+      }
+      const saved = window.localStorage.getItem(storageKey);
+      setRevealed(saved === '1');
+    } catch {
+      setRevealed(true);
+    } finally {
+      setRevealChecked(true);
+    }
+  }, [storageKey]);
+
+  function handleRevealTap() {
+    setJustRevealed(true);
+    setRevealed(true);
+    try {
+      window.localStorage.setItem(storageKey, '1');
+    } catch {
+      // Ignore storage errors; name is already revealed in state.
+    }
+  }
+
+  function handleReplayReveal() {
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // Ignore storage errors.
+    }
+    setJustRevealed(false);
+    setRevealed(false);
+  }
+
   useEffect(() => {
     let active = true;
     async function loadReveal() {
@@ -92,10 +137,35 @@ export function RevealCard({ groupId }: { groupId: string }) {
         <p className="text-xs font-semibold uppercase tracking-wide text-red-700">
           Your Secret Santa Assignment
         </p>
-        <h2 className="mt-1 text-2xl font-bold text-red-950">
-          You are Santa for {result.gifteeDisplayName}
-        </h2>
-        <p className="mt-1 text-sm text-red-900/80">
+
+        {!revealChecked ? (
+          <div className="mt-2 h-8 w-56 rounded bg-red-100/80" aria-label="Loading reveal" />
+        ) : !revealed ? (
+          <button
+            type="button"
+            onClick={handleRevealTap}
+            className="mt-2 w-full rounded-md border border-red-300 bg-white px-4 py-4 text-center text-base font-semibold text-red-800 shadow-sm transition hover:bg-red-100/60"
+          >
+            Tap to reveal your giftee
+          </button>
+        ) : (
+          <div className={`mt-1 ${justRevealed ? 'animate-reveal-pop' : ''}`}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-2xl font-bold text-red-950">
+                You are Santa for {result.gifteeDisplayName}
+              </h2>
+              <button
+                type="button"
+                onClick={handleReplayReveal}
+                className="text-xs font-medium text-red-700 underline hover:text-red-900"
+              >
+                Replay reveal
+              </button>
+            </div>
+          </div>
+        )}
+
+        <p className="mt-2 text-sm text-red-900/80">
           Budget: <span className="font-semibold">{formatBudget(result.budget)}</span> &middot; Exchange date:{' '}
           <span className="font-semibold">{result.exchangeDate}</span>
         </p>

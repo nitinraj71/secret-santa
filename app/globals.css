@@ -24,3 +24,24 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+@keyframes reveal-pop {
+  0% {
+    opacity: 0;
+    transform: rotateX(75deg) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateX(0deg) scale(1);
+  }
+}
+
+.animate-reveal-pop {
+  animation: reveal-pop 600ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-reveal-pop {
+    animation: none;
+  }
+}
