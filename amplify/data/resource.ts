@@ -6,6 +6,7 @@ import { createExclusion } from './create-exclusion/resource';
 import { removeExclusion } from './remove-exclusion/resource';
 import { runDraw } from './run-draw/resource';
 import { getGifteeWishlist } from './get-giftee-wishlist/resource';
+import { dropMember } from './drop-member/resource';
 
 const schema = a.schema({
   Group: a
@@ -108,9 +109,47 @@ const schema = a.schema({
       allow.ownerDefinedIn('santaId').identityClaim('sub').to(['read']),
     ]),
 
+  Notification: a
+    .model({
+      groupId: a
+        .id()
+        .required()
+        .authorization((allow) => [
+          allow.ownerDefinedIn('recipientId').identityClaim('sub').to(['read', 'delete']),
+        ]),
+      recipientId: a
+        .string()
+        .required()
+        .authorization((allow) => [
+          allow.ownerDefinedIn('recipientId').identityClaim('sub').to(['read', 'delete']),
+        ]),
+      type: a
+        .string()
+        .required()
+        .authorization((allow) => [
+          allow.ownerDefinedIn('recipientId').identityClaim('sub').to(['read', 'delete']),
+        ]),
+      createdAt: a
+        .string()
+        .required()
+        .authorization((allow) => [
+          allow.ownerDefinedIn('recipientId').identityClaim('sub').to(['read', 'delete']),
+        ]),
+      read: a.boolean().required(),
+    })
+    .secondaryIndexes((index) => [index('groupId')])
+    .authorization((allow) => [
+      allow.ownerDefinedIn('recipientId').identityClaim('sub').to(['read', 'update', 'delete']),
+    ]),
+
   DrawResult: a.customType({
     ok: a.boolean().required(),
     memberCount: a.integer().required(),
+  }),
+
+  DropResult: a.customType({
+    ok: a.boolean().required(),
+    changedCount: a.integer().required(),
   }),
 
   GifteeWishlistItem: a.customType({
@@ -199,6 +238,16 @@ const schema = a.schema({
     .returns(a.ref('GifteeWishlistResult'))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(getGifteeWishlist)),
+
+  dropMember: a
+    .mutation()
+    .arguments({
+      groupId: a.id().required(),
+      memberUserId: a.string().required(),
+    })
+    .returns(a.ref('DropResult'))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(dropMember)),
 }).authorization((allow) => [
   allow.resource(createGroup),
   allow.resource(joinGroup),
@@ -207,6 +256,7 @@ const schema = a.schema({
   allow.resource(removeExclusion),
   allow.resource(runDraw),
   allow.resource(getGifteeWishlist),
+  allow.resource(dropMember),
 ]);
 
 export type Schema = ClientSchema<typeof schema>;

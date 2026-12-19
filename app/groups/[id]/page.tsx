@@ -12,6 +12,7 @@ import type { Schema } from '@/amplify/data/resource';
 type Group = Schema['Group']['type'];
 type Member = Schema['Member']['type'];
 type Exclusion = Schema['Exclusion']['type'];
+type Notification = Schema['Notification']['type'];
 
 export default function GroupDetailPage() {
   const params = useParams<{ id: string }>();
@@ -21,6 +22,8 @@ export default function GroupDetailPage() {
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [exclusions, setExclusions] = useState<Exclusion[]>([]);
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [revealKey, setRevealKey] = useState(0);
 
   const [memberAId, setMemberAId] = useState('');
   const [memberBId, setMemberBId] = useState('');
@@ -35,9 +38,17 @@ export default function GroupDetailPage() {
   const [drawError, setDrawError] = useState<string | null>(null);
   const [drawSuccess, setDrawSuccess] = useState<string | null>(null);
 
+  const [confirmLeave, setConfirmLeave] = useState(false);
+  const [removingUserId, setRemovingUserId] = useState<string | null>(null);
+  const [dropping, setDropping] = useState(false);
+  const [dropError, setDropError] = useState<string | null>(null);
+  const [dropNotice, setDropNotice] = useState<string | null>(null);
+
   const isOrganizer = Boolean(group && user?.userId && group.organizerId === user.userId);
   const isDrawn = group?.status === 'drawn';
   const activeMembers = members.filter((m) => m.status === 'active');
+  const myMember = members.find((m) => m.userId === user?.userId);
+  const isDropped = myMember?.status === 'dropped';
 
   const loadData = useCallback(async () => {
     setError(null);
@@ -62,6 +73,13 @@ export default function GroupDetailPage() {
         const exclusionsRes = await client.models.Exclusion.listExclusionByGroupId({ groupId });
         if (!exclusionsRes.errors?.length) {
           setExclusions(exclusionsRes.data ?? []);
+        }
+      }
+
+      if (user?.userId) {
+        const notifRes = await client.models.Notification.listNotificationByGroupId({ groupId });
+        if (!notifRes.errors?.length) {
+          setNotifications((notifRes.data ?? []).filter((n) => !n.read));
         }
       }
     } catch (err) {
@@ -163,6 +181,45 @@ export default function GroupDetailPage() {
     }
   }
 
+  async function handleDismissNotification(id: string) {
+    const { errors } = await client.models.Notification.update({ id, read: true });
+    if (!errors?.length) {
+      setNotifications((prev) => prev.filter((n) => n.id !== id));
+    }
+  }
+
+  async function handleDropMember(targetUserId: string, isSelf: boolean) {
+    if (!group) return;
+    setDropError(null);
+    setDropNotice(null);
+    setDropping(true);
+
+    try {
+      const { data, errors } = await client.mutations.dropMember({
+        groupId: group.id,
+        memberUserId: targetUserId,
+      });
+      if (errors?.length || !data?.ok) {
+        throw new Error(errors?.[0]?.message ?? 'Failed to update exchange.');
+      }
+      setConfirmLeave(false);
+      setRemovingUserId(null);
+      if (!isSelf) {
+        setDropNotice(
+          `A member left. ${data.changedCount} assignment${
+            data.changedCount === 1 ? ' was' : 's were'
+          } updated.`
+        );
+      }
+      setRevealKey((k) => k + 1);
+      await loadData();
+    } catch (err) {
+      setDropError(err instanceof Error ? err.message : 'Failed to update exchange.');
+    } finally {
+      setDropping(false);
+    }
+  }
+
   function memberNameByUserId(userId: string): string {
     return members.find((m) => m.userId === userId)?.displayName ?? 'Legacy / unknown member';
   }
@@ -204,6 +261,36 @@ export default function GroupDetailPage() {
         </div>
       </div>
 
+      {notifications.map((n) => (
+        <div
+          key={n.id}
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+        >
+          <span className="font-medium">
+            Your giftee has changed. Check your reveal screen.
+          </span>
+          <button
+            type="button"
+            onClick={() => handleDismissNotification(n.id)}
+            className="rounded-md border border-amber-300 bg-white px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
+          >
+            Dismiss
+          </button>
+        </div>
+      ))}
+
+      {dropNotice && (
+        <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+          {dropNotice}
+        </div>
+      )}
+
+      {dropError && (
+        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {dropError}
+        </div>
+      )}
+
       <section className="rounded-lg border border-zinc-200 bg-white p-5 space-y-3">
         <p className="text-sm font-medium text-zinc-800">
           {isDrawn ? 'Draw complete' : 'Waiting for the organizer to run the draw'}
@@ -215,7 +302,54 @@ export default function GroupDetailPage() {
           </div>
         )}
 
-        {isDrawn && <RevealCard groupId={group.id} />}
+        {isDrawn && isDropped && (
+          <div className="rounded-md border border-zinc-300 bg-zinc-50 p-4 text-sm font-medium text-zinc-700">
+            You&apos;ve left this group.
+          </div>
+        )}
+
+        {isDrawn && !isDropped && <RevealCard key={revealKey} groupId={group.id} />}
+
+        {isDrawn && !isDropped && !isOrganizer && user?.userId && (
+          <div className="pt-2">
+            {!confirmLeave ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setDropError(null);
+                  setConfirmLeave(true);
+                }}
+                className="rounded-md border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+              >
+                Leave this exchange
+              </button>
+            ) : (
+              <div className="rounded-md border border-amber-200 bg-amber-50 p-3 space-y-2">
+                <p className="text-xs font-medium text-amber-900">
+                  Are you sure you want to leave? Remaining members will be minimally reassigned.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={dropping}
+                    onClick={() => handleDropMember(user.userId, true)}
+                    className="rounded-md bg-red-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-50"
+                  >
+                    {dropping ? 'Leaving...' : 'Confirm Leave'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={dropping}
+                    onClick={() => setConfirmLeave(false)}
+                    className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {isOrganizer && !isDrawn && (
           <div className="space-y-3 pt-1">
@@ -298,21 +432,71 @@ export default function GroupDetailPage() {
         </h2>
         <ul className="mt-4 divide-y divide-zinc-100">
           {members.map((member) => (
-            <li key={member.id} className="flex items-center justify-between py-3">
-              <div>
-                <span className="font-medium text-zinc-900">{member.displayName}</span>
-                {member.userId === user?.userId && (
-                  <span className="ml-2 text-xs text-zinc-500">(You)</span>
-                )}
+            <li key={member.id} className="space-y-2 py-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="font-medium text-zinc-900">{member.displayName}</span>
+                  {member.userId === user?.userId && (
+                    <span className="ml-2 text-xs text-zinc-500">(You)</span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 text-xs">
+                  <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 font-medium capitalize text-zinc-700">
+                    {member.role ?? 'member'}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 font-medium capitalize ${
+                      member.status === 'dropped'
+                        ? 'bg-zinc-200 text-zinc-600'
+                        : 'bg-emerald-50 text-emerald-700'
+                    }`}
+                  >
+                    {member.status ?? 'active'}
+                  </span>
+                  {isOrganizer &&
+                    isDrawn &&
+                    member.status === 'active' &&
+                    member.userId !== user?.userId && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDropError(null);
+                          setRemovingUserId(member.userId);
+                        }}
+                        className="ml-2 font-medium text-red-600 hover:text-red-800"
+                      >
+                        Remove
+                      </button>
+                    )}
+                </div>
               </div>
-              <div className="flex items-center gap-2 text-xs">
-                <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 font-medium capitalize text-zinc-700">
-                  {member.role ?? 'member'}
-                </span>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium capitalize text-emerald-700">
-                  {member.status ?? 'active'}
-                </span>
-              </div>
+
+              {removingUserId === member.userId && (
+                <div className="rounded-md border border-amber-200 bg-amber-50 p-3 space-y-2">
+                  <p className="text-xs font-medium text-amber-900">
+                    Remove {member.displayName} from the exchange? Remaining members will be
+                    minimally reassigned.
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={dropping}
+                      onClick={() => handleDropMember(member.userId, false)}
+                      className="rounded-md bg-red-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-50"
+                    >
+                      {dropping ? 'Removing...' : 'Confirm Remove'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={dropping}
+                      onClick={() => setRemovingUserId(null)}
+                      className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
             </li>
           ))}
         </ul>
