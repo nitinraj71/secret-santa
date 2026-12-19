@@ -7,14 +7,20 @@ import {
   isAmazonHost,
   parseSafeHttpsUrl,
 } from '@/lib/link-utils';
+import { formatBudget } from '@/lib/format';
 import type { Schema } from '@/amplify/data/resource';
 
 type GifteeWishlistResult = Schema['GifteeWishlistResult']['type'];
+type SuggestGiftsResult = Schema['SuggestGiftsResult']['type'];
 
 export function RevealCard({ groupId }: { groupId: string }) {
   const [result, setResult] = useState<GifteeWishlistResult | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [suggestions, setSuggestions] = useState<SuggestGiftsResult | null>(null);
+  const [loadingIdeas, setLoadingIdeas] = useState(false);
+  const [ideasError, setIdeasError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -43,6 +49,22 @@ export function RevealCard({ groupId }: { groupId: string }) {
       active = false;
     };
   }, [groupId]);
+
+  async function handleGetIdeas() {
+    setLoadingIdeas(true);
+    setIdeasError(null);
+    try {
+      const { data, errors } = await client.queries.suggestGifts({ groupId });
+      if (errors?.length || !data) {
+        throw new Error(errors?.[0]?.message ?? 'Could not get gift ideas.');
+      }
+      setSuggestions(data);
+    } catch (err) {
+      setIdeasError(err instanceof Error ? err.message : 'Could not get gift ideas.');
+    } finally {
+      setLoadingIdeas(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -74,7 +96,7 @@ export function RevealCard({ groupId }: { groupId: string }) {
           You are Santa for {result.gifteeDisplayName}
         </h2>
         <p className="mt-1 text-sm text-red-900/80">
-          Budget: <span className="font-semibold">{result.budget}</span> &middot; Exchange date:{' '}
+          Budget: <span className="font-semibold">{formatBudget(result.budget)}</span> &middot; Exchange date:{' '}
           <span className="font-semibold">{result.exchangeDate}</span>
         </p>
       </div>
@@ -140,6 +162,82 @@ export function RevealCard({ groupId }: { groupId: string }) {
               );
             })}
           </ul>
+        )}
+      </div>
+
+      <div className="border-t border-zinc-200 pt-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="text-base font-semibold text-zinc-900">Gift Idea Suggester</h3>
+            <p className="text-xs text-zinc-600">
+              Fitted to group budget: {formatBudget(result.budget)}
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={loadingIdeas}
+            onClick={handleGetIdeas}
+            className="rounded-md bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+          >
+            {loadingIdeas ? 'Finding ideas...' : 'Get gift ideas'}
+          </button>
+        </div>
+
+        {ideasError && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+            <span>{ideasError}</span>
+            <button
+              type="button"
+              onClick={handleGetIdeas}
+              className="rounded border border-red-300 bg-white px-2.5 py-1 font-medium text-red-700 hover:bg-red-100"
+            >
+              Retry
+            </button>
+          </div>
+        )}
+
+        {suggestions && (
+          <div className="space-y-3">
+            {suggestions.isGeneral && (
+              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                Your giftee hasn&apos;t added any ideas yet, so these are general suggestions.
+              </p>
+            )}
+
+            <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200">
+              {(suggestions.ideas ?? [])
+                .filter((idea): idea is NonNullable<typeof idea> => Boolean(idea))
+                .map((idea, idx) => {
+                  const isValidAmazonSearch = idea.searchUrl.startsWith('https://www.amazon.in/');
+                  return (
+                    <li
+                      key={`${idea.title}-${idx}`}
+                      className="flex flex-wrap items-center justify-between gap-3 p-3"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="text-sm font-medium text-zinc-900">{idea.title}</div>
+                        <p className="text-xs text-zinc-600">{idea.reason}</p>
+                      </div>
+                      {isValidAmazonSearch && (
+                        <a
+                          href={idea.searchUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shrink-0 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                        >
+                          Search on Amazon
+                        </a>
+                      )}
+                    </li>
+                  );
+                })}
+            </ul>
+
+            <p className="text-xs text-zinc-500">
+              Suggestions are generated by simple rules from your giftee&apos;s wishlist. Check
+              them against what they actually asked for.
+            </p>
+          </div>
         )}
       </div>
 

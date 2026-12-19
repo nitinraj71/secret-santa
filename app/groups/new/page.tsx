@@ -98,7 +98,7 @@ export default function CreateGroupPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="budget" className="block text-sm font-medium text-zinc-700">
-              Gift Budget
+              Budget (₹)
             </label>
             <input
               id="budget"

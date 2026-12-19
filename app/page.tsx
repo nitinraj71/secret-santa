@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { client } from '@/lib/amplify-client';
+import { formatBudget } from '@/lib/format';
 import type { Schema } from '@/amplify/data/resource';
 
 type Group = Schema['Group']['type'];
@@ -92,7 +93,7 @@ export default function HomePage() {
                 </span>
               </div>
               <dl className="mt-3 space-y-1 text-sm text-zinc-600">
-                <div>Budget: {group.budget}</div>
+                <div>Budget: {formatBudget(group.budget)}</div>
                 <div>Exchange date: {group.exchangeDate}</div>
                 <div>Members: {group.memberIds.length}</div>
               </dl>

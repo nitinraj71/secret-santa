@@ -7,6 +7,7 @@ import { useAuthenticator } from '@aws-amplify/ui-react';
 import { client } from '@/lib/amplify-client';
 import { WishlistSection } from '@/components/WishlistSection';
 import { RevealCard } from '@/components/RevealCard';
+import { formatBudget } from '@/lib/format';
 import type { Schema } from '@/amplify/data/resource';
 
 type Group = Schema['Group']['type'];
@@ -251,7 +252,7 @@ export default function GroupDetailPage() {
           <div>
             <h1 className="text-2xl font-bold text-zinc-900">{group.name}</h1>
             <p className="text-sm text-zinc-600">
-              Budget: <span className="font-medium text-zinc-900">{group.budget}</span> &middot;
+              Budget: <span className="font-medium text-zinc-900">{formatBudget(group.budget)}</span> &middot;
               Exchange date: <span className="font-medium text-zinc-900">{group.exchangeDate}</span>
             </p>
           </div>

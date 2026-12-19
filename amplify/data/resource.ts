@@ -7,6 +7,7 @@ import { removeExclusion } from './remove-exclusion/resource';
 import { runDraw } from './run-draw/resource';
 import { getGifteeWishlist } from './get-giftee-wishlist/resource';
 import { dropMember } from './drop-member/resource';
+import { suggestGifts } from './suggest-gifts/resource';
 
 const schema = a.schema({
   Group: a
@@ -166,6 +167,17 @@ const schema = a.schema({
     items: a.ref('GifteeWishlistItem').array().required(),
   }),
 
+  GiftIdea: a.customType({
+    title: a.string().required(),
+    reason: a.string().required(),
+    searchUrl: a.string().required(),
+  }),
+
+  SuggestGiftsResult: a.customType({
+    isGeneral: a.boolean().required(),
+    ideas: a.ref('GiftIdea').array().required(),
+  }),
+
   createSantaGroup: a
     .mutation()
     .arguments({
@@ -248,6 +260,15 @@ const schema = a.schema({
     .returns(a.ref('DropResult'))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(dropMember)),
+
+  suggestGifts: a
+    .query()
+    .arguments({
+      groupId: a.id().required(),
+    })
+    .returns(a.ref('SuggestGiftsResult'))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(suggestGifts)),
 }).authorization((allow) => [
   allow.resource(createGroup),
   allow.resource(joinGroup),
@@ -257,6 +278,7 @@ const schema = a.schema({
   allow.resource(runDraw),
   allow.resource(getGifteeWishlist),
   allow.resource(dropMember),
+  allow.resource(suggestGifts),
 ]);
 
 export type Schema = ClientSchema<typeof schema>;
