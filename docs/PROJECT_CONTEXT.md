@@ -6,14 +6,13 @@
 - **Sandbox command:** `npx ampx sandbox --profile santa`
 
 ## Roadmap Status
-- **Features 1–4:** Done and verified (Email Auth, Groups/Members/Exclusions, Private Wishlist, Constrained Derangement Draw).
-- **Feature 5:** In progress (Reveal screen + `getGifteeWishlist` Lambda).
-- **Features 6–10:** Pending (Dropout re-draw, Amazon gifting links polish, AI Gift Suggester via Bedrock, Anonymous chat, Stretch).
+- **Features 1–10B:** Done (Email Auth, Groups/Members/Exclusions, Private Wishlist, Constrained Derangement Draw, Reveal Screen, Dropout Re-draw, Amazon Links, Rule-Based Gift Idea Suggester, Anonymous Chat, Reveal Animation, Gift Tracker).
+- **Remaining:** Pre-submission cleanup (delete `app/debug/assignments/page.tsx`) and deployment.
 
 ## Backend Architecture & Data Rules
 - **Custom Mutations & Queries:**
-  - Mutations: `createSantaGroup`, `joinSantaGroup`, `addExclusion`, `removeExclusion`, `addWishlistItem`, `runDraw`
-  - Query: `getGifteeWishlist`
+  - Mutations: `createSantaGroup`, `joinSantaGroup`, `addExclusion`, `removeExclusion`, `addWishlistItem`, `runDraw`, `dropMember`, `sendChatMessage`, `setGiftStatus`
+  - Queries: `getGifteeWishlist`, `suggestGifts`, `getGiftProgress`
 - **Identity & Ownership:**
   - All owner/user IDs stored in models and exclusions are Cognito `sub`s using `.identityClaim('sub')`.
 - **Client Authorization Rules:**
