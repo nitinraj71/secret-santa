@@ -6,12 +6,12 @@ import Link from 'next/link';
 import { useAuthenticator } from '@aws-amplify/ui-react';
 import { client } from '@/lib/amplify-client';
 import { WishlistSection } from '@/components/WishlistSection';
+import { RevealCard } from '@/components/RevealCard';
 import type { Schema } from '@/amplify/data/resource';
 
 type Group = Schema['Group']['type'];
 type Member = Schema['Member']['type'];
 type Exclusion = Schema['Exclusion']['type'];
-type Assignment = Schema['Assignment']['type'];
 
 export default function GroupDetailPage() {
   const params = useParams<{ id: string }>();
@@ -21,7 +21,6 @@ export default function GroupDetailPage() {
   const [group, setGroup] = useState<Group | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [exclusions, setExclusions] = useState<Exclusion[]>([]);
-  const [myAssignment, setMyAssignment] = useState<Assignment | null>(null);
 
   const [memberAId, setMemberAId] = useState('');
   const [memberBId, setMemberBId] = useState('');
@@ -39,15 +38,6 @@ export default function GroupDetailPage() {
   const isOrganizer = Boolean(group && user?.userId && group.organizerId === user.userId);
   const isDrawn = group?.status === 'drawn';
   const activeMembers = members.filter((m) => m.status === 'active');
-
-  const loadMyAssignment = useCallback(async (gId: string, userId: string) => {
-    const { data, errors } = await client.models.Assignment.get({
-      id: `${gId}_${userId}`,
-    });
-    if (!errors?.length && data) {
-      setMyAssignment(data);
-    }
-  }, []);
 
   const loadData = useCallback(async () => {
     setError(null);
@@ -74,16 +64,12 @@ export default function GroupDetailPage() {
           setExclusions(exclusionsRes.data ?? []);
         }
       }
-
-      if (user?.userId && groupRes.data.status === 'drawn') {
-        await loadMyAssignment(groupRes.data.id, user.userId);
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load group.');
     } finally {
       setLoading(false);
     }
-  }, [groupId, user?.userId, loadMyAssignment]);
+  }, [groupId, user?.userId]);
 
   useEffect(() => {
     loadData();
@@ -170,7 +156,6 @@ export default function GroupDetailPage() {
       setConfirmingDraw(false);
       setDrawSuccess(`Draw complete! Assignments created for ${data.memberCount} members.`);
       setGroup((prev) => (prev ? { ...prev, status: 'drawn' } : prev));
-      await loadMyAssignment(group.id, user.userId);
     } catch (err) {
       setDrawError(err instanceof Error ? err.message : 'Failed to run the draw.');
     } finally {
@@ -198,8 +183,6 @@ export default function GroupDetailPage() {
       </div>
     );
   }
-
-  const gifteeName = myAssignment ? memberNameByUserId(myAssignment.gifteeId) : null;
 
   return (
     <div className="space-y-8">
@@ -232,11 +215,7 @@ export default function GroupDetailPage() {
           </div>
         )}
 
-        {isDrawn && gifteeName && (
-          <div className="rounded-md border border-red-200 bg-red-50 p-4 text-base font-semibold text-red-900">
-            You are Santa for {gifteeName}
-          </div>
-        )}
+        {isDrawn && <RevealCard groupId={group.id} />}
 
         {isOrganizer && !isDrawn && (
           <div className="space-y-3 pt-1">

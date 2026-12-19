@@ -5,6 +5,7 @@ import { createWishlistItem } from './create-wishlist-item/resource';
 import { createExclusion } from './create-exclusion/resource';
 import { removeExclusion } from './remove-exclusion/resource';
 import { runDraw } from './run-draw/resource';
+import { getGifteeWishlist } from './get-giftee-wishlist/resource';
 
 const schema = a.schema({
   Group: a
@@ -112,6 +113,20 @@ const schema = a.schema({
     memberCount: a.integer().required(),
   }),
 
+  GifteeWishlistItem: a.customType({
+    id: a.id().required(),
+    title: a.string().required(),
+    note: a.string(),
+    link: a.string(),
+  }),
+
+  GifteeWishlistResult: a.customType({
+    gifteeDisplayName: a.string().required(),
+    budget: a.float().required(),
+    exchangeDate: a.string().required(),
+    items: a.ref('GifteeWishlistItem').array().required(),
+  }),
+
   createSantaGroup: a
     .mutation()
     .arguments({
@@ -175,6 +190,15 @@ const schema = a.schema({
     .returns(a.ref('DrawResult'))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(runDraw)),
+
+  getGifteeWishlist: a
+    .query()
+    .arguments({
+      groupId: a.id().required(),
+    })
+    .returns(a.ref('GifteeWishlistResult'))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(getGifteeWishlist)),
 }).authorization((allow) => [
   allow.resource(createGroup),
   allow.resource(joinGroup),
@@ -182,6 +206,7 @@ const schema = a.schema({
   allow.resource(createExclusion),
   allow.resource(removeExclusion),
   allow.resource(runDraw),
+  allow.resource(getGifteeWishlist),
 ]);
 
 export type Schema = ClientSchema<typeof schema>;
