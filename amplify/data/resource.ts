@@ -8,6 +8,7 @@ import { runDraw } from './run-draw/resource';
 import { getGifteeWishlist } from './get-giftee-wishlist/resource';
 import { dropMember } from './drop-member/resource';
 import { suggestGifts } from './suggest-gifts/resource';
+import { sendChatMessage } from './send-chat-message/resource';
 
 const schema = a.schema({
   Group: a
@@ -143,6 +144,24 @@ const schema = a.schema({
       allow.ownerDefinedIn('recipientId').identityClaim('sub').to(['read', 'update', 'delete']),
     ]),
 
+  ChatMessage: a
+    .model({
+      groupId: a.id().required(),
+      ownerId: a.string().required(),
+      viewerRole: a.string().required(),
+      fromMe: a.boolean().required(),
+      body: a.string().required(),
+    })
+    .secondaryIndexes((index) => [index('groupId')])
+    .authorization((allow) => [
+      // Strictly private to the owner; clients cannot create, update, or delete.
+      allow.ownerDefinedIn('ownerId').identityClaim('sub').to(['read']),
+    ]),
+
+  SendChatResult: a.customType({
+    ok: a.boolean().required(),
+  }),
+
   DrawResult: a.customType({
     ok: a.boolean().required(),
     memberCount: a.integer().required(),
@@ -269,6 +288,17 @@ const schema = a.schema({
     .returns(a.ref('SuggestGiftsResult'))
     .authorization((allow) => [allow.authenticated()])
     .handler(a.handler.function(suggestGifts)),
+
+  sendChatMessage: a
+    .mutation()
+    .arguments({
+      groupId: a.id().required(),
+      asRole: a.string().required(),
+      body: a.string().required(),
+    })
+    .returns(a.ref('SendChatResult'))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(a.handler.function(sendChatMessage)),
 }).authorization((allow) => [
   allow.resource(createGroup),
   allow.resource(joinGroup),
@@ -279,6 +309,7 @@ const schema = a.schema({
   allow.resource(getGifteeWishlist),
   allow.resource(dropMember),
   allow.resource(suggestGifts),
+  allow.resource(sendChatMessage),
 ]);
 
 export type Schema = ClientSchema<typeof schema>;

@@ -7,6 +7,7 @@ import { useAuthenticator } from '@aws-amplify/ui-react';
 import { client } from '@/lib/amplify-client';
 import { WishlistSection } from '@/components/WishlistSection';
 import { RevealCard } from '@/components/RevealCard';
+import { ChatPanel } from '@/components/ChatPanel';
 import { formatBudget } from '@/lib/format';
 import type { Schema } from '@/amplify/data/resource';
 
@@ -24,6 +25,7 @@ export default function GroupDetailPage() {
   const [members, setMembers] = useState<Member[]>([]);
   const [exclusions, setExclusions] = useState<Exclusion[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [hasGifteeChanged, setHasGifteeChanged] = useState(false);
   const [revealKey, setRevealKey] = useState(0);
 
   const [memberAId, setMemberAId] = useState('');
@@ -80,7 +82,9 @@ export default function GroupDetailPage() {
       if (user?.userId) {
         const notifRes = await client.models.Notification.listNotificationByGroupId({ groupId });
         if (!notifRes.errors?.length) {
-          setNotifications((notifRes.data ?? []).filter((n) => !n.read));
+          const allNotifs = notifRes.data ?? [];
+          setNotifications(allNotifs.filter((n) => !n.read));
+          setHasGifteeChanged(allNotifs.some((n) => n.type === 'giftee_changed'));
         }
       }
     } catch (err) {
@@ -426,6 +430,14 @@ export default function GroupDetailPage() {
       )}
 
       <WishlistSection groupId={group.id} />
+
+      {isDrawn && (
+        <ChatPanel
+          groupId={group.id}
+          isDropped={isDropped}
+          hasGifteeChangedNotice={hasGifteeChanged}
+        />
+      )}
 
       <section className="rounded-lg border border-zinc-200 bg-white p-6">
         <h2 className="text-lg font-semibold text-zinc-900">
