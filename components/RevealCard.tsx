@@ -8,7 +8,8 @@ import {
   isAmazonHost,
   parseSafeHttpsUrl,
 } from '@/lib/link-utils';
-import { formatBudget } from '@/lib/format';
+import { formatBudget, formatExchangeDate } from '@/lib/format';
+import { ConfettiBurst } from '@/components/effects/ConfettiBurst';
 import type { Schema } from '@/amplify/data/resource';
 
 type GifteeWishlistResult = Schema['GifteeWishlistResult']['type'];
@@ -44,6 +45,8 @@ export function RevealCard({
   const [revealChecked, setRevealChecked] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [justRevealed, setJustRevealed] = useState(false);
+  const [burstKey, setBurstKey] = useState(0);
+  const [burstCount, setBurstCount] = useState(72);
 
   const storageKey = `secret_santa_revealed_${groupId}`;
 
@@ -100,6 +103,10 @@ export function RevealCard({
       if (errors?.length || !data?.ok) {
         throw new Error(errors?.[0]?.message ?? 'Could not update gift status.');
       }
+      if (nextStatus === 'delivered') {
+        setBurstCount(28);
+        setBurstKey((k) => k + 1);
+      }
       onStatusUpdated?.();
     } catch (err) {
       setGiftStatus(prev);
@@ -112,6 +119,8 @@ export function RevealCard({
   function handleRevealTap() {
     setJustRevealed(true);
     setRevealed(true);
+    setBurstCount(72);
+    setBurstKey((k) => k + 1);
     try {
       window.localStorage.setItem(storageKey, '1');
     } catch {
@@ -194,8 +203,10 @@ export function RevealCard({
   );
 
   return (
-    <section className="space-y-5 rounded-lg border border-primary bg-surface p-6">
-      <div className="rounded-md border border-border bg-surface-muted p-4">
+    <section className="santa-card space-y-5 border-primary p-6">
+      <ConfettiBurst burstKey={burstKey} particleCount={burstCount} />
+
+      <div className="rounded-xl border border-border bg-surface-muted p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-primary">
           Your Secret Santa Assignment
         </p>
@@ -206,15 +217,36 @@ export function RevealCard({
           <button
             type="button"
             onClick={handleRevealTap}
-            className="mt-2 w-full rounded-md border border-primary bg-surface px-4 py-4 text-center text-base font-semibold text-primary shadow-sm transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="group mt-3 flex w-full flex-col items-center gap-2 rounded-xl border border-primary bg-surface px-4 py-5 text-center shadow-sm transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
-            Tap to reveal your giftee
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 64 64"
+              className="h-14 w-14 transition-transform duration-300 group-hover:-translate-y-1"
+            >
+              {/* Gift box base */}
+              <rect x="12" y="28" width="40" height="26" rx="3" fill="#dc2626" />
+              <rect x="29" y="28" width="6" height="26" fill="#fbbf24" />
+              {/* Gift lid + bow (lifts on hover) */}
+              <g className="transition-transform duration-300 group-hover:-translate-y-1.5">
+                <rect x="9" y="20" width="46" height="9" rx="2" fill="#b91c1c" />
+                <rect x="29" y="20" width="6" height="9" fill="#fbbf24" />
+                <path
+                  d="M32 20c-4-7-12-7-12-2 0 4 8 2 12 2Zm0 0c4-7 12-7 12-2 0 4-8 2-12 2Z"
+                  fill="#fbbf24"
+                />
+              </g>
+            </svg>
+            <span className="text-base font-semibold text-primary">
+              Tap to reveal your giftee
+            </span>
           </button>
         ) : (
           <div className={`mt-1 ${justRevealed ? 'animate-reveal-pop' : ''}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="font-display text-3xl font-bold text-text">
-                You are Santa for {result.gifteeDisplayName}
+                You are Santa for{' '}
+                <span className="text-accent">{result.gifteeDisplayName}</span>
               </h2>
               <button
                 type="button"
@@ -227,11 +259,14 @@ export function RevealCard({
           </div>
         )}
 
-        <p className="mt-2 text-sm text-text-muted">
-          Budget: <span className="font-semibold text-text">{formatBudget(result.budget)}</span>{' '}
-          &middot; Exchange date:{' '}
-          <span className="font-semibold text-text">{result.exchangeDate}</span>
-        </p>
+        <div className="mt-3 flex flex-wrap gap-2 text-xs">
+          <span className="rounded-full border border-border bg-surface px-3 py-1 font-medium text-text">
+            Budget: {formatBudget(result.budget)}
+          </span>
+          <span className="rounded-full border border-border bg-surface px-3 py-1 font-medium text-text">
+            Exchange: {formatExchangeDate(result.exchangeDate)}
+          </span>
+        </div>
       </div>
 
       <div className="space-y-2 rounded-lg border border-border bg-surface-muted p-4">
@@ -427,7 +462,7 @@ export function RevealCard({
         )}
       </div>
 
-      <p className="rounded-md border border-border bg-surface-muted px-3 py-2 text-xs text-text-muted">
+      <p className="rounded-lg border border-accent bg-surface-muted px-3.5 py-2.5 text-xs font-medium text-text">
         Shipping privacy: ask the organizer to receive the gift, use a pickup point, or send an
         Amazon e-gift card by email, so nobody&apos;s address is exposed.
       </p>
