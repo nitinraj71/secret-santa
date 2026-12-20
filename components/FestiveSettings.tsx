@@ -286,8 +286,7 @@ export function FestiveSettings() {
               />
               <SwitchRow
                 label="Santa cursor"
-                checked={effectivePrefs.cursor}
-                disabled={prefs.reduceMotion}
+                checked={prefs.cursor}
                 onToggle={() => togglePref('cursor')}
                 note="Only on devices with a mouse."
               />

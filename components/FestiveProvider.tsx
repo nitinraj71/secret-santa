@@ -118,12 +118,14 @@ export function FestiveProvider({ children }: { children: React.ReactNode }) {
 
     setPrefs(next);
     document.documentElement.dataset.theme = next.theme;
+    document.documentElement.dataset.santaCursor = next.cursor ? 'true' : 'false';
     setHydrated(true);
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
     document.documentElement.dataset.theme = prefs.theme;
+    document.documentElement.dataset.santaCursor = prefs.cursor ? 'true' : 'false';
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
     } catch {
@@ -153,7 +155,6 @@ export function FestiveProvider({ children }: { children: React.ReactNode }) {
       trees: false,
       stars: false,
       flyby: false,
-      cursor: false,
     };
   }, [prefs]);
 
