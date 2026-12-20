@@ -168,7 +168,7 @@ export function RevealCard({
 
   if (loading) {
     return (
-      <div className="rounded-lg border border-zinc-200 bg-white p-6 text-sm text-zinc-500">
+      <div className="rounded-lg border border-border bg-surface p-6 text-sm text-text-muted">
         Loading your Secret Santa assignment and wishlist...
       </div>
     );
@@ -176,7 +176,7 @@ export function RevealCard({
 
   if (error || !result) {
     return (
-      <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <div className="rounded-md border border-danger bg-surface-muted p-4 text-sm text-danger">
         {error ?? 'Could not load your Secret Santa reveal.'}
       </div>
     );
@@ -187,32 +187,32 @@ export function RevealCard({
   );
 
   return (
-    <section className="rounded-lg border border-red-200 bg-white p-6 space-y-5">
-      <div className="rounded-md bg-red-50 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-red-700">
+    <section className="space-y-5 rounded-lg border border-primary bg-surface p-6">
+      <div className="rounded-md border border-border bg-surface-muted p-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
           Your Secret Santa Assignment
         </p>
 
         {!revealChecked ? (
-          <div className="mt-2 h-8 w-56 rounded bg-red-100/80" aria-label="Loading reveal" />
+          <div className="mt-2 h-8 w-56 rounded bg-surface" aria-label="Loading reveal" />
         ) : !revealed ? (
           <button
             type="button"
             onClick={handleRevealTap}
-            className="mt-2 w-full rounded-md border border-red-300 bg-white px-4 py-4 text-center text-base font-semibold text-red-800 shadow-sm transition hover:bg-red-100/60"
+            className="mt-2 w-full rounded-md border border-primary bg-surface px-4 py-4 text-center text-base font-semibold text-primary shadow-sm transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             Tap to reveal your giftee
           </button>
         ) : (
           <div className={`mt-1 ${justRevealed ? 'animate-reveal-pop' : ''}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="text-2xl font-bold text-red-950">
+              <h2 className="font-display text-3xl font-bold text-text">
                 You are Santa for {result.gifteeDisplayName}
               </h2>
               <button
                 type="button"
                 onClick={handleReplayReveal}
-                className="text-xs font-medium text-red-700 underline hover:text-red-900"
+                className="text-xs font-medium text-primary underline hover:opacity-80 focus-visible:outline-2 focus-visible:outline-focus-ring"
               >
                 Replay reveal
               </button>
@@ -220,14 +220,15 @@ export function RevealCard({
           </div>
         )}
 
-        <p className="mt-2 text-sm text-red-900/80">
-          Budget: <span className="font-semibold">{formatBudget(result.budget)}</span> &middot; Exchange date:{' '}
-          <span className="font-semibold">{result.exchangeDate}</span>
+        <p className="mt-2 text-sm text-text-muted">
+          Budget: <span className="font-semibold text-text">{formatBudget(result.budget)}</span>{' '}
+          &middot; Exchange date:{' '}
+          <span className="font-semibold text-text">{result.exchangeDate}</span>
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-zinc-200 bg-zinc-50 px-4 py-3">
-        <label htmlFor="giftStatus" className="text-xs font-semibold text-zinc-700">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-muted px-4 py-3">
+        <label htmlFor="giftStatus" className="text-xs font-semibold text-text">
           Your gift status (only you &amp; organizer counts)
         </label>
         <div className="flex items-center gap-2">
@@ -236,33 +237,33 @@ export function RevealCard({
             disabled={savingStatus}
             value={giftStatus}
             onChange={(e) => handleStatusChange(e.target.value)}
-            className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 disabled:opacity-50"
+            className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-focus-ring"
           >
             <option value="not_started">Not started</option>
             <option value="bought">Bought</option>
             <option value="wrapped">Wrapped</option>
             <option value="delivered">Delivered</option>
           </select>
-          {savingStatus && <span className="text-xs text-zinc-500">Saving...</span>}
+          {savingStatus && <span className="text-xs text-text-muted">Saving...</span>}
         </div>
       </div>
       {statusError && (
-        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        <div className="rounded-md border border-danger bg-surface-muted p-3 text-xs text-danger">
           {statusError}
         </div>
       )}
 
       <div className="space-y-3">
-        <h3 className="text-base font-semibold text-zinc-900">
+        <h3 className="text-base font-semibold text-text">
           {result.gifteeDisplayName}&apos;s Wishlist
         </h3>
 
         {items.length === 0 ? (
-          <p className="rounded-md border border-dashed border-zinc-300 p-4 text-sm text-zinc-600">
+          <p className="rounded-md border border-dashed border-border p-4 text-sm text-text-muted">
             Your giftee hasn&apos;t added any ideas yet.
           </p>
         ) : (
-          <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200">
+          <ul className="divide-y divide-border/40 rounded-md border border-border">
             {items.map((item) => {
               const safeUrl = parseSafeHttpsUrl(item.link);
               const amazon = safeUrl ? isAmazonHost(safeUrl.hostname) : false;
@@ -273,8 +274,8 @@ export function RevealCard({
                   className="flex flex-wrap items-center justify-between gap-3 p-4"
                 >
                   <div className="space-y-1">
-                    <div className="font-medium text-zinc-900">{item.title}</div>
-                    {item.note && <p className="text-sm text-zinc-600">{item.note}</p>}
+                    <div className="font-medium text-text">{item.title}</div>
+                    {item.note && <p className="text-sm text-text-muted">{item.note}</p>}
                   </div>
 
                   <div>
@@ -284,7 +285,7 @@ export function RevealCard({
                           href={safeUrl.toString()}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-block rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-amber-400"
+                          className="inline-block rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-contrast hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                         >
                           Buy on Amazon
                         </a>
@@ -293,7 +294,7 @@ export function RevealCard({
                           href={safeUrl.toString()}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-block rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                          className="inline-block rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
                         >
                           Open link ({safeUrl.hostname})
                         </a>
@@ -303,7 +304,7 @@ export function RevealCard({
                         href={buildAmazonSearchUrl(item.title)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                        className="inline-block rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
                       >
                         Search on Amazon
                       </a>
@@ -316,11 +317,11 @@ export function RevealCard({
         )}
       </div>
 
-      <div className="border-t border-zinc-200 pt-4 space-y-3">
+      <div className="space-y-3 border-t border-border pt-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-zinc-900">Gift Idea Suggester</h3>
-            <p className="text-xs text-zinc-600">
+            <h3 className="text-base font-semibold text-text">Gift Idea Suggester</h3>
+            <p className="text-xs text-text-muted">
               Fitted to group budget: {formatBudget(result.budget)}
             </p>
           </div>
@@ -328,19 +329,19 @@ export function RevealCard({
             type="button"
             disabled={loadingIdeas}
             onClick={handleGetIdeas}
-            className="rounded-md bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+            className="rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
           >
             {loadingIdeas ? 'Finding ideas...' : 'Get gift ideas'}
           </button>
         </div>
 
         {ideasError && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-danger bg-surface-muted p-3 text-xs text-danger">
             <span>{ideasError}</span>
             <button
               type="button"
               onClick={handleGetIdeas}
-              className="rounded border border-red-300 bg-white px-2.5 py-1 font-medium text-red-700 hover:bg-red-100"
+              className="rounded border border-danger bg-surface px-2.5 py-1 font-medium text-danger hover:bg-surface-muted"
             >
               Retry
             </button>
@@ -350,12 +351,12 @@ export function RevealCard({
         {suggestions && (
           <div className="space-y-3">
             {suggestions.isGeneral && (
-              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <p className="rounded-md border border-accent bg-surface-muted px-3 py-2 text-xs text-accent">
                 Your giftee hasn&apos;t added any ideas yet, so these are general suggestions.
               </p>
             )}
 
-            <ul className="divide-y divide-zinc-100 rounded-md border border-zinc-200">
+            <ul className="divide-y divide-border/40 rounded-md border border-border">
               {(suggestions.ideas ?? [])
                 .filter((idea): idea is NonNullable<typeof idea> => Boolean(idea))
                 .map((idea, idx) => {
@@ -366,15 +367,15 @@ export function RevealCard({
                       className="flex flex-wrap items-center justify-between gap-3 p-3"
                     >
                       <div className="space-y-0.5">
-                        <div className="text-sm font-medium text-zinc-900">{idea.title}</div>
-                        <p className="text-xs text-zinc-600">{idea.reason}</p>
+                        <div className="text-sm font-medium text-text">{idea.title}</div>
+                        <p className="text-xs text-text-muted">{idea.reason}</p>
                       </div>
                       {isValidAmazonSearch && (
                         <a
                           href={idea.searchUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="shrink-0 rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                          className="shrink-0 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
                         >
                           Search on Amazon
                         </a>
@@ -384,7 +385,7 @@ export function RevealCard({
                 })}
             </ul>
 
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-text-muted">
               Suggestions are generated by simple rules from your giftee&apos;s wishlist. Check
               them against what they actually asked for.
             </p>
@@ -392,7 +393,7 @@ export function RevealCard({
         )}
       </div>
 
-      <p className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600">
+      <p className="rounded-md border border-border bg-surface-muted px-3 py-2 text-xs text-text-muted">
         Shipping privacy: ask the organizer to receive the gift, use a pickup point, or send an
         Amazon e-gift card by email, so nobody&apos;s address is exposed.
       </p>

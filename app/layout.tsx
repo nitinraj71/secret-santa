@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist, Geist_Mono, Mountains_of_Christmas } from 'next/font/google';
 import './globals.css';
 import { AmplifyProvider } from '@/components/AmplifyProvider';
+import { FestiveProvider } from '@/components/FestiveProvider';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -13,19 +14,45 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+const festiveDisplay = Mountains_of_Christmas({
+  weight: ['400', '700'],
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-display',
+});
+
 export const metadata: Metadata = {
   title: 'Secret Santa, Sorted',
   description: 'Organize your gift exchange with private wishlists and smart exclusions.',
 };
 
+const themeInitScript = `
+try {
+  var raw = localStorage.getItem('santa-prefs');
+  var parsed = raw ? JSON.parse(raw) : null;
+  var t = parsed && parsed.theme;
+  if (t !== 'santa' && t !== 'black' && t !== 'white') {
+    t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'black' : 'santa';
+  }
+  document.documentElement.dataset.theme = t;
+} catch (e) {}
+`;
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-theme="santa"
+      suppressHydrationWarning
+      className={`${geistSans.variable} ${geistMono.variable} ${festiveDisplay.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <AmplifyProvider>{children}</AmplifyProvider>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-bg text-text font-sans">
+        <FestiveProvider>
+          <AmplifyProvider>{children}</AmplifyProvider>
+        </FestiveProvider>
       </body>
     </html>
   );

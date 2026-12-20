@@ -46,27 +46,32 @@ export default function CreateGroupPage() {
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <div>
-        <Link href="/" className="text-sm text-zinc-600 hover:text-zinc-900">
+        <Link
+          href="/"
+          className="text-sm text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        >
           &larr; Back to My Groups
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-zinc-900">Create a Secret Santa Group</h1>
-        <p className="text-sm text-zinc-600">
+        <h1 className="mt-2 font-display text-3xl font-bold text-text">
+          Create a Secret Santa Group
+        </h1>
+        <p className="text-sm text-text-muted">
           We&apos;ll generate a unique invite code you can share with friends.
         </p>
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-4 rounded-lg border border-zinc-200 bg-white p-6"
+        className="space-y-4 rounded-lg border border-border bg-surface p-6"
       >
         {error && (
-          <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          <div className="rounded-md border border-danger bg-surface-muted p-3 text-sm text-danger">
             {error}
           </div>
         )}
 
         <div>
-          <label htmlFor="name" className="block text-sm font-medium text-zinc-700">
+          <label htmlFor="name" className="block text-sm font-medium text-text">
             Group Name
           </label>
           <input
@@ -76,12 +81,12 @@ export default function CreateGroupPage() {
             placeholder="e.g. College Friends 2026"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-focus-ring"
           />
         </div>
 
         <div>
-          <label htmlFor="displayName" className="block text-sm font-medium text-zinc-700">
+          <label htmlFor="displayName" className="block text-sm font-medium text-text">
             Your Display Name
           </label>
           <input
@@ -91,13 +96,13 @@ export default function CreateGroupPage() {
             placeholder="e.g. Nitin"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-focus-ring"
           />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="budget" className="block text-sm font-medium text-zinc-700">
+            <label htmlFor="budget" className="block text-sm font-medium text-text">
               Budget (₹)
             </label>
             <input
@@ -108,12 +113,12 @@ export default function CreateGroupPage() {
               required
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
-              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-focus-ring"
             />
           </div>
 
           <div>
-            <label htmlFor="exchangeDate" className="block text-sm font-medium text-zinc-700">
+            <label htmlFor="exchangeDate" className="block text-sm font-medium text-text">
               Exchange Date
             </label>
             <input
@@ -122,7 +127,7 @@ export default function CreateGroupPage() {
               required
               value={exchangeDate}
               onChange={(e) => setExchangeDate(e.target.value)}
-              className="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+              className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-focus-ring"
             />
           </div>
         </div>
@@ -130,7 +135,7 @@ export default function CreateGroupPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+          className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
         >
           {submitting ? 'Creating Group...' : 'Create Group'}
         </button>

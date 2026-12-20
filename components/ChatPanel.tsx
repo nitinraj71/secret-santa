@@ -133,25 +133,25 @@ export function ChatPanel({
   }
 
   return (
-    <section className="rounded-lg border border-zinc-200 bg-white p-6 space-y-4">
+    <section className="space-y-4 rounded-lg border border-border bg-surface p-6">
       <div>
-        <h2 className="text-lg font-semibold text-zinc-900">Anonymous Chat</h2>
-        <p className="text-xs text-zinc-600">
+        <h2 className="font-display text-2xl font-bold text-text">Anonymous Chat</h2>
+        <p className="text-xs text-text-muted">
           Anonymous chat. Neither of you will see the other&apos;s name.
         </p>
       </div>
 
-      <div className="flex border-b border-zinc-200 text-sm font-medium">
+      <div className="flex border-b border-border text-sm font-medium">
         <button
           type="button"
           onClick={() => {
             setError(null);
             setActiveTab('santa');
           }}
-          className={`border-b-2 px-4 py-2 ${
+          className={`border-b-2 px-4 py-2 focus-visible:outline-2 focus-visible:outline-focus-ring ${
             activeTab === 'santa'
-              ? 'border-red-700 text-red-700'
-              : 'border-transparent text-zinc-600 hover:text-zinc-900'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-text-muted hover:text-text'
           }`}
         >
           Your giftee
@@ -162,10 +162,10 @@ export function ChatPanel({
             setError(null);
             setActiveTab('giftee');
           }}
-          className={`border-b-2 px-4 py-2 ${
+          className={`border-b-2 px-4 py-2 focus-visible:outline-2 focus-visible:outline-focus-ring ${
             activeTab === 'giftee'
-              ? 'border-red-700 text-red-700'
-              : 'border-transparent text-zinc-600 hover:text-zinc-900'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-text-muted hover:text-text'
           }`}
         >
           Your Secret Santa
@@ -173,22 +173,22 @@ export function ChatPanel({
       </div>
 
       {hasGifteeChangedNotice && activeTab === 'santa' && (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <p className="rounded-md border border-accent bg-surface-muted px-3 py-2 text-xs text-accent">
           Your giftee changed. Earlier messages may be from your previous giftee.
         </p>
       )}
 
       {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+        <div className="rounded-md border border-danger bg-surface-muted p-3 text-xs text-danger">
           {error}
         </div>
       )}
 
-      <div className="h-64 overflow-y-auto rounded-md border border-zinc-200 bg-zinc-50 p-3 space-y-2">
+      <div className="h-64 space-y-2 overflow-y-auto rounded-md border border-border bg-surface-muted p-3">
         {loading ? (
-          <p className="text-xs text-zinc-500">Loading messages...</p>
+          <p className="text-xs text-text-muted">Loading messages...</p>
         ) : visibleMessages.length === 0 ? (
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-text-muted">
             No messages yet. Start the conversation below!
           </p>
         ) : (
@@ -200,8 +200,8 @@ export function ChatPanel({
               <div
                 className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
                   msg.fromMe
-                    ? 'bg-red-700 text-white'
-                    : 'border border-zinc-200 bg-white text-zinc-900'
+                    ? 'bg-primary text-primary-contrast'
+                    : 'border border-border bg-surface text-text'
                 }`}
                 style={{ whiteSpace: 'pre-wrap' }}
               >
@@ -214,7 +214,7 @@ export function ChatPanel({
       </div>
 
       {isDropped ? (
-        <p className="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs text-zinc-600">
+        <p className="rounded-md border border-border bg-surface-muted px-3 py-2 text-xs text-text-muted">
           You&apos;ve left this group.
         </p>
       ) : (
@@ -229,14 +229,14 @@ export function ChatPanel({
             }
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-red-600 focus:outline-none"
+            className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-focus-ring"
           />
           <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-500">{body.length}/500</span>
+            <span className="text-xs text-text-muted">{body.length}/500</span>
             <button
               type="submit"
               disabled={sending || cooldown || !body.trim()}
-              className="rounded-md bg-red-700 px-4 py-1.5 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-50"
+              className="rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
             >
               {sending ? 'Sending...' : 'Send'}
             </button>

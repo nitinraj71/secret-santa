@@ -243,16 +243,16 @@ export default function GroupDetailPage() {
   }
 
   if (loading) {
-    return <p className="text-sm text-zinc-500">Loading group...</p>;
+    return <p className="text-sm text-text-muted">Loading group...</p>;
   }
 
   if (error || !group) {
     return (
       <div className="space-y-4">
-        <Link href="/" className="text-sm text-zinc-600 hover:text-zinc-900">
+        <Link href="/" className="text-sm text-text-muted hover:text-text">
           &larr; Back to My Groups
         </Link>
-        <div className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div className="rounded-md border border-danger bg-surface-muted p-4 text-sm text-danger">
           {error ?? 'Group not found.'}
         </div>
       </div>
@@ -262,18 +262,23 @@ export default function GroupDetailPage() {
   return (
     <div className="space-y-8">
       <div>
-        <Link href="/" className="text-sm text-zinc-600 hover:text-zinc-900">
+        <Link
+          href="/"
+          className="text-sm text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-focus-ring"
+        >
           &larr; Back to My Groups
         </Link>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-zinc-900">{group.name}</h1>
-            <p className="text-sm text-zinc-600">
-              Budget: <span className="font-medium text-zinc-900">{formatBudget(group.budget)}</span> &middot;
-              Exchange date: <span className="font-medium text-zinc-900">{group.exchangeDate}</span>
+            <h1 className="font-display text-3xl font-bold text-text">{group.name}</h1>
+            <p className="text-sm text-text-muted">
+              Budget:{' '}
+              <span className="font-medium text-text">{formatBudget(group.budget)}</span> &middot;
+              Exchange date:{' '}
+              <span className="font-medium text-text">{group.exchangeDate}</span>
             </p>
           </div>
-          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-zinc-700">
+          <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-semibold uppercase tracking-wide text-text">
             {group.status ?? 'open'}
           </span>
         </div>
@@ -282,7 +287,7 @@ export default function GroupDetailPage() {
       {notifications.map((n) => (
         <div
           key={n.id}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-accent bg-surface-muted px-4 py-3 text-sm text-accent"
         >
           <span className="font-medium">
             Your giftee has changed. Check your reveal screen.
@@ -290,7 +295,7 @@ export default function GroupDetailPage() {
           <button
             type="button"
             onClick={() => handleDismissNotification(n.id)}
-            className="rounded-md border border-amber-300 bg-white px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
+            className="rounded-md border border-accent bg-surface px-3 py-1 text-xs font-medium text-accent hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
           >
             Dismiss
           </button>
@@ -298,30 +303,30 @@ export default function GroupDetailPage() {
       ))}
 
       {dropNotice && (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+        <div className="rounded-md border border-success bg-surface-muted p-3 text-sm text-success">
           {dropNotice}
         </div>
       )}
 
       {dropError && (
-        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <div className="rounded-md border border-danger bg-surface-muted p-3 text-sm text-danger">
           {dropError}
         </div>
       )}
 
-      <section className="rounded-lg border border-zinc-200 bg-white p-5 space-y-3">
-        <p className="text-sm font-medium text-zinc-800">
+      <section className="space-y-3 rounded-lg border border-border bg-surface p-5">
+        <p className="text-sm font-medium text-text">
           {isDrawn ? 'Draw complete' : 'Waiting for the organizer to run the draw'}
         </p>
 
         {drawSuccess && (
-          <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+          <div className="rounded-md border border-success bg-surface-muted p-3 text-sm text-success">
             {drawSuccess}
           </div>
         )}
 
         {isDrawn && isDropped && (
-          <div className="rounded-md border border-zinc-300 bg-zinc-50 p-4 text-sm font-medium text-zinc-700">
+          <div className="rounded-md border border-border bg-surface-muted p-4 text-sm font-medium text-text-muted">
             You&apos;ve left this group.
           </div>
         )}
@@ -337,17 +342,17 @@ export default function GroupDetailPage() {
         )}
 
         {isOrganizer && isDrawn && giftProgress && (
-          <div className="rounded-md border border-zinc-200 bg-zinc-50 p-4 space-y-2">
-            <div className="flex items-center justify-between text-xs font-semibold text-zinc-800">
+          <div className="space-y-2 rounded-md border border-border bg-surface-muted p-4">
+            <div className="flex items-center justify-between text-xs font-semibold text-text">
               <span>Organizer Gift Progress (Counts Only)</span>
               <span>
                 {giftProgress.bought + giftProgress.wrapped + giftProgress.delivered} of{' '}
                 {giftProgress.total} gifts bought
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-200">
+            <div className="h-2.5 w-full overflow-hidden rounded-full border border-border bg-surface">
               <div
-                className="h-full bg-emerald-600 transition-all"
+                className="h-full bg-success transition-all"
                 style={{
                   width: `${
                     giftProgress.total > 0
@@ -363,7 +368,7 @@ export default function GroupDetailPage() {
                 }}
               />
             </div>
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-text-muted">
               Not started: {giftProgress.notStarted} &middot; Bought: {giftProgress.bought}{' '}
               &middot; Wrapped: {giftProgress.wrapped} &middot; Delivered:{' '}
               {giftProgress.delivered}
@@ -380,13 +385,13 @@ export default function GroupDetailPage() {
                   setDropError(null);
                   setConfirmLeave(true);
                 }}
-                className="rounded-md border border-red-300 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                className="rounded-md border border-danger bg-surface px-3 py-1.5 text-xs font-medium text-danger hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
               >
                 Leave this exchange
               </button>
             ) : (
-              <div className="rounded-md border border-amber-200 bg-amber-50 p-3 space-y-2">
-                <p className="text-xs font-medium text-amber-900">
+              <div className="space-y-2 rounded-md border border-accent bg-surface-muted p-3">
+                <p className="text-xs font-medium text-text">
                   Are you sure you want to leave? Remaining members will be minimally reassigned.
                 </p>
                 <div className="flex gap-2">
@@ -394,7 +399,7 @@ export default function GroupDetailPage() {
                     type="button"
                     disabled={dropping}
                     onClick={() => handleDropMember(user.userId, true)}
-                    className="rounded-md bg-red-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-50"
+                    className="rounded-md bg-danger px-3 py-1.5 text-xs font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50"
                   >
                     {dropping ? 'Leaving...' : 'Confirm Leave'}
                   </button>
@@ -402,7 +407,7 @@ export default function GroupDetailPage() {
                     type="button"
                     disabled={dropping}
                     onClick={() => setConfirmLeave(false)}
-                    className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                    className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text hover:bg-surface-muted"
                   >
                     Cancel
                   </button>
@@ -415,7 +420,7 @@ export default function GroupDetailPage() {
         {isOrganizer && !isDrawn && (
           <div className="space-y-3 pt-1">
             {drawError && (
-              <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <div className="rounded-md border border-danger bg-surface-muted p-3 text-sm text-danger">
                 {drawError}
               </div>
             )}
@@ -428,13 +433,13 @@ export default function GroupDetailPage() {
                   setDrawError(null);
                   setConfirmingDraw(true);
                 }}
-                className="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
               >
                 Run the draw
               </button>
             ) : (
-              <div className="rounded-md border border-amber-200 bg-amber-50 p-4 space-y-3">
-                <p className="text-sm font-medium text-amber-900">
+              <div className="space-y-3 rounded-md border border-accent bg-surface-muted p-4">
+                <p className="text-sm font-medium text-text">
                   This can&apos;t be undone. Members: {activeMembers.length}. Exclusions:{' '}
                   {exclusions.length}.
                 </p>
@@ -443,7 +448,7 @@ export default function GroupDetailPage() {
                     type="button"
                     disabled={runningDraw}
                     onClick={handleRunDraw}
-                    className="rounded-md bg-red-700 px-4 py-2 text-sm font-medium text-white hover:bg-red-800 disabled:opacity-50"
+                    className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50"
                   >
                     {runningDraw ? 'Running draw...' : 'Confirm & Run Draw'}
                   </button>
@@ -451,7 +456,7 @@ export default function GroupDetailPage() {
                     type="button"
                     disabled={runningDraw}
                     onClick={() => setConfirmingDraw(false)}
-                    className="rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 disabled:opacity-50"
+                    className="rounded-md border border-border bg-surface px-4 py-2 text-sm font-medium text-text hover:bg-surface-muted disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -463,21 +468,21 @@ export default function GroupDetailPage() {
       </section>
 
       {isOrganizer && !isDrawn && (
-        <section className="rounded-lg border border-red-200 bg-red-50/60 p-5">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-red-800">
+        <section className="rounded-lg border border-primary bg-surface-muted p-5">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">
             Organizer Invite Code
           </h2>
-          <p className="mt-1 text-sm text-zinc-700">
+          <p className="mt-1 text-sm text-text-muted">
             Share this code with friends so they can join the group:
           </p>
           <div className="mt-3 flex items-center gap-3">
-            <code className="rounded-md border border-red-200 bg-white px-4 py-2 font-mono text-lg font-bold tracking-widest text-zinc-900">
+            <code className="rounded-md border border-border bg-surface px-4 py-2 font-mono text-lg font-bold tracking-widest text-text">
               {group.inviteCode}
             </code>
             <button
               type="button"
               onClick={handleCopyCode}
-              className="rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+              className="rounded-md border border-border bg-surface px-3 py-2 text-sm font-medium text-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
             >
               {copied ? 'Copied!' : 'Copy Code'}
             </button>
@@ -495,29 +500,29 @@ export default function GroupDetailPage() {
         />
       )}
 
-      <section className="rounded-lg border border-zinc-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-zinc-900">
+      <section className="rounded-lg border border-border bg-surface p-6">
+        <h2 className="font-display text-2xl font-bold text-text">
           Members ({members.length})
         </h2>
-        <ul className="mt-4 divide-y divide-zinc-100">
+        <ul className="mt-4 divide-y divide-border/40">
           {members.map((member) => (
             <li key={member.id} className="space-y-2 py-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="font-medium text-zinc-900">{member.displayName}</span>
+                  <span className="font-medium text-text">{member.displayName}</span>
                   {member.userId === user?.userId && (
-                    <span className="ml-2 text-xs text-zinc-500">(You)</span>
+                    <span className="ml-2 text-xs text-text-muted">(You)</span>
                   )}
                 </div>
                 <div className="flex items-center gap-2 text-xs">
-                  <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 font-medium capitalize text-zinc-700">
+                  <span className="rounded-full border border-border bg-surface-muted px-2.5 py-0.5 font-medium capitalize text-text">
                     {member.role ?? 'member'}
                   </span>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 font-medium capitalize ${
+                    className={`rounded-full border px-2.5 py-0.5 font-medium capitalize ${
                       member.status === 'dropped'
-                        ? 'bg-zinc-200 text-zinc-600'
-                        : 'bg-emerald-50 text-emerald-700'
+                        ? 'border-border bg-surface-muted text-text-muted'
+                        : 'border-success bg-surface-muted text-success'
                     }`}
                   >
                     {member.status ?? 'active'}
@@ -532,7 +537,7 @@ export default function GroupDetailPage() {
                           setDropError(null);
                           setRemovingUserId(member.userId);
                         }}
-                        className="ml-2 font-medium text-red-600 hover:text-red-800"
+                        className="ml-2 font-medium text-danger hover:underline"
                       >
                         Remove
                       </button>
@@ -541,8 +546,8 @@ export default function GroupDetailPage() {
               </div>
 
               {removingUserId === member.userId && (
-                <div className="rounded-md border border-amber-200 bg-amber-50 p-3 space-y-2">
-                  <p className="text-xs font-medium text-amber-900">
+                <div className="space-y-2 rounded-md border border-accent bg-surface-muted p-3">
+                  <p className="text-xs font-medium text-text">
                     Remove {member.displayName} from the exchange? Remaining members will be
                     minimally reassigned.
                   </p>
@@ -551,7 +556,7 @@ export default function GroupDetailPage() {
                       type="button"
                       disabled={dropping}
                       onClick={() => handleDropMember(member.userId, false)}
-                      className="rounded-md bg-red-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-800 disabled:opacity-50"
+                      className="rounded-md bg-danger px-3 py-1.5 text-xs font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50"
                     >
                       {dropping ? 'Removing...' : 'Confirm Remove'}
                     </button>
@@ -559,7 +564,7 @@ export default function GroupDetailPage() {
                       type="button"
                       disabled={dropping}
                       onClick={() => setRemovingUserId(null)}
-                      className="rounded-md border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                      className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text hover:bg-surface-muted"
                     >
                       Cancel
                     </button>
@@ -572,36 +577,38 @@ export default function GroupDetailPage() {
       </section>
 
       {isOrganizer && !isDrawn && (
-        <section className="rounded-lg border border-zinc-200 bg-white p-6 space-y-4">
+        <section className="space-y-4 rounded-lg border border-border bg-surface p-6">
           <div>
-            <h2 className="text-lg font-semibold text-zinc-900">Exclusions (Organizer Only)</h2>
-            <p className="text-sm text-zinc-600">
+            <h2 className="font-display text-2xl font-bold text-text">
+              Exclusions (Organizer Only)
+            </h2>
+            <p className="text-sm text-text-muted">
               Add pairs who should not draw each other (e.g., partners or roommates). Only you can
               see this section.
             </p>
           </div>
 
           {exclusionError && (
-            <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            <div className="rounded-md border border-danger bg-surface-muted p-3 text-sm text-danger">
               {exclusionError}
             </div>
           )}
 
           {activeMembers.length < 2 ? (
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-text-muted">
               Wait for at least one more member to join before adding exclusions.
             </p>
           ) : (
             <form onSubmit={handleAddExclusion} className="flex flex-wrap items-end gap-3">
               <div className="min-w-[180px] flex-1">
-                <label htmlFor="memberA" className="block text-xs font-medium text-zinc-700">
+                <label htmlFor="memberA" className="block text-xs font-medium text-text">
                   Member 1
                 </label>
                 <select
                   id="memberA"
                   value={memberAId}
                   onChange={(e) => setMemberAId(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text"
                 >
                   <option value="">Select member...</option>
                   {activeMembers.map((m) => (
@@ -613,14 +620,14 @@ export default function GroupDetailPage() {
               </div>
 
               <div className="min-w-[180px] flex-1">
-                <label htmlFor="memberB" className="block text-xs font-medium text-zinc-700">
+                <label htmlFor="memberB" className="block text-xs font-medium text-text">
                   Member 2
                 </label>
                 <select
                   id="memberB"
                   value={memberBId}
                   onChange={(e) => setMemberBId(e.target.value)}
-                  className="mt-1 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text"
                 >
                   <option value="">Select member...</option>
                   {activeMembers.map((m) => (
@@ -634,7 +641,7 @@ export default function GroupDetailPage() {
               <button
                 type="submit"
                 disabled={savingExclusion}
-                className="rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50"
               >
                 {savingExclusion ? 'Adding...' : 'Add Exclusion'}
               </button>
@@ -642,10 +649,10 @@ export default function GroupDetailPage() {
           )}
 
           {exclusions.length > 0 && (
-            <ul className="divide-y divide-zinc-100 pt-2">
+            <ul className="divide-y divide-border/40 pt-2">
               {exclusions.map((ex) => (
                 <li key={ex.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <span>
+                  <span className="text-text">
                     <span className="font-medium">{memberNameByUserId(ex.memberAId)}</span>
                     {' '}&#8596;{' '}
                     <span className="font-medium">{memberNameByUserId(ex.memberBId)}</span>
@@ -653,7 +660,7 @@ export default function GroupDetailPage() {
                   <button
                     type="button"
                     onClick={() => handleDeleteExclusion(ex.id)}
-                    className="text-xs font-medium text-red-600 hover:text-red-800"
+                    className="text-xs font-medium text-danger hover:underline"
                   >
                     Remove
                   </button>
