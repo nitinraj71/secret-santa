@@ -141,23 +141,35 @@ export function WishlistSection({ groupId }: { groupId: string }) {
   }
 
   return (
-    <section className="space-y-4 rounded-lg border border-border bg-surface p-6">
+    <section className="santa-card space-y-4 p-6">
       <div>
-        <h2 className="font-display text-2xl font-bold text-text">My Wishlist</h2>
-        <p className="mt-1 rounded-md border border-success bg-surface-muted px-3 py-2 text-sm text-success">
+        <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-text">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5 w-5 shrink-0 fill-none stroke-primary"
+            strokeWidth={2}
+          >
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+            <rect x="9" y="3" width="6" height="4" rx="1" />
+            <path d="M9 12h6M9 16h6" />
+          </svg>
+          <span>My Wishlist</span>
+        </h2>
+        <p className="mt-2 rounded-lg border border-success bg-surface-muted px-3 py-2 text-sm font-medium text-success">
           Only your Secret Santa will see this. Nobody else in the group can.
         </p>
       </div>
 
       {error && (
-        <div className="rounded-md border border-danger bg-surface-muted p-3 text-sm text-danger">
+        <div className="rounded-lg border border-danger bg-surface-muted p-3 text-sm text-danger">
           {error}
         </div>
       )}
 
       <form
         onSubmit={handleAdd}
-        className="space-y-3 rounded-md border border-border bg-surface-muted p-4"
+        className="space-y-3 rounded-lg border border-border bg-surface-muted p-4"
       >
         <div>
           <label htmlFor="wishTitle" className="block text-xs font-medium text-text">
@@ -171,7 +183,7 @@ export function WishlistSection({ groupId }: { groupId: string }) {
             placeholder="e.g. French press coffee maker"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text focus-visible:outline-2 focus-visible:outline-focus-ring"
+            className="santa-input"
           />
         </div>
 
@@ -186,7 +198,7 @@ export function WishlistSection({ groupId }: { groupId: string }) {
             placeholder="e.g. Prefer stainless steel, 600ml"
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text focus-visible:outline-2 focus-visible:outline-focus-ring"
+            className="santa-input"
           />
         </div>
 
@@ -194,7 +206,7 @@ export function WishlistSection({ groupId }: { groupId: string }) {
           <label htmlFor="wishLink" className="block text-xs font-medium text-text">
             Link (optional, must start with https://)
           </label>
-          <div className="mt-1 flex gap-2">
+          <div className="mt-1 flex flex-wrap gap-2 sm:flex-nowrap">
             <input
               id="wishLink"
               type="url"
@@ -202,24 +214,20 @@ export function WishlistSection({ groupId }: { groupId: string }) {
               placeholder="https://www.amazon.in/..."
               value={link}
               onChange={(e) => setLink(e.target.value)}
-              className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text focus-visible:outline-2 focus-visible:outline-focus-ring"
+              className="santa-input mt-0 flex-1"
             />
             <button
               type="button"
               disabled={!title.trim()}
               onClick={() => setLink(buildAmazonSearchUrl(title))}
-              className="shrink-0 rounded-md border border-border bg-surface px-3 py-2 text-xs font-medium text-text hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-focus-ring"
+              className="santa-btn-secondary shrink-0 px-3 py-2 text-xs"
             >
               Search on Amazon
             </button>
           </div>
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-        >
+        <button type="submit" disabled={submitting} className="santa-btn-primary">
           {submitting ? 'Adding...' : 'Add to Wishlist'}
         </button>
       </form>

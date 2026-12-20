@@ -14,6 +14,13 @@ import type { Schema } from '@/amplify/data/resource';
 type GifteeWishlistResult = Schema['GifteeWishlistResult']['type'];
 type SuggestGiftsResult = Schema['SuggestGiftsResult']['type'];
 
+const STATUS_OPTIONS = [
+  { value: 'not_started', label: 'Not started' },
+  { value: 'bought', label: 'Bought' },
+  { value: 'wrapped', label: 'Wrapped' },
+  { value: 'delivered', label: 'Delivered' },
+] as const;
+
 export function RevealCard({
   groupId,
   onStatusUpdated,
@@ -227,25 +234,37 @@ export function RevealCard({
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-surface-muted px-4 py-3">
-        <label htmlFor="giftStatus" className="text-xs font-semibold text-text">
+      <div className="space-y-2 rounded-lg border border-border bg-surface-muted p-4">
+        <span id="gift-status-label" className="block text-xs font-semibold text-text">
           Your gift status (only you &amp; organizer counts)
-        </label>
-        <div className="flex items-center gap-2">
-          <select
-            id="giftStatus"
-            disabled={savingStatus}
-            value={giftStatus}
-            onChange={(e) => handleStatusChange(e.target.value)}
-            className="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-focus-ring"
-          >
-            <option value="not_started">Not started</option>
-            <option value="bought">Bought</option>
-            <option value="wrapped">Wrapped</option>
-            <option value="delivered">Delivered</option>
-          </select>
-          {savingStatus && <span className="text-xs text-text-muted">Saving...</span>}
+        </span>
+        <div
+          role="radiogroup"
+          aria-labelledby="gift-status-label"
+          className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+        >
+          {STATUS_OPTIONS.map((opt) => {
+            const active = giftStatus === opt.value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                disabled={savingStatus}
+                onClick={() => handleStatusChange(opt.value)}
+                className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
+                  active
+                    ? 'border-primary bg-primary text-primary-contrast'
+                    : 'border-border bg-surface text-text hover:bg-surface-muted'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
         </div>
+        {savingStatus && <span className="block text-xs text-text-muted">Saving...</span>}
       </div>
       {statusError && (
         <div className="rounded-md border border-danger bg-surface-muted p-3 text-xs text-danger">
@@ -320,7 +339,17 @@ export function RevealCard({
       <div className="space-y-3 border-t border-border pt-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-semibold text-text">Gift Idea Suggester</h3>
+            <h3 className="flex items-center gap-2 text-base font-semibold text-text">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-4 w-4 shrink-0 fill-none stroke-accent"
+                strokeWidth={2}
+              >
+                <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" />
+              </svg>
+              <span>Gift Idea Suggester</span>
+            </h3>
             <p className="text-xs text-text-muted">
               Fitted to group budget: {formatBudget(result.budget)}
             </p>
@@ -329,14 +358,14 @@ export function RevealCard({
             type="button"
             disabled={loadingIdeas}
             onClick={handleGetIdeas}
-            className="rounded-md bg-primary px-3.5 py-2 text-xs font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            className="santa-btn-primary px-3.5 py-2 text-xs"
           >
             {loadingIdeas ? 'Finding ideas...' : 'Get gift ideas'}
           </button>
         </div>
 
         {ideasError && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-danger bg-surface-muted p-3 text-xs text-danger">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-danger bg-surface-muted p-3 text-xs text-danger">
             <span>{ideasError}</span>
             <button
               type="button"
@@ -351,12 +380,12 @@ export function RevealCard({
         {suggestions && (
           <div className="space-y-3">
             {suggestions.isGeneral && (
-              <p className="rounded-md border border-accent bg-surface-muted px-3 py-2 text-xs text-accent">
+              <p className="rounded-lg border border-accent bg-surface-muted px-3 py-2 text-xs text-accent">
                 Your giftee hasn&apos;t added any ideas yet, so these are general suggestions.
               </p>
             )}
 
-            <ul className="divide-y divide-border/40 rounded-md border border-border">
+            <ul className="space-y-2">
               {(suggestions.ideas ?? [])
                 .filter((idea): idea is NonNullable<typeof idea> => Boolean(idea))
                 .map((idea, idx) => {
@@ -364,18 +393,23 @@ export function RevealCard({
                   return (
                     <li
                       key={`${idea.title}-${idx}`}
-                      className="flex flex-wrap items-center justify-between gap-3 p-3"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface-muted p-3"
                     >
-                      <div className="space-y-0.5">
-                        <div className="text-sm font-medium text-text">{idea.title}</div>
-                        <p className="text-xs text-text-muted">{idea.reason}</p>
+                      <div className="flex items-start gap-3">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-contrast">
+                          {idx + 1}
+                        </span>
+                        <div className="space-y-0.5">
+                          <div className="text-sm font-medium text-text">{idea.title}</div>
+                          <p className="text-xs text-text-muted">{idea.reason}</p>
+                        </div>
                       </div>
                       {isValidAmazonSearch && (
                         <a
                           href={idea.searchUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="shrink-0 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus-ring"
+                          className="santa-btn-secondary shrink-0 px-3 py-1.5 text-xs"
                         >
                           Search on Amazon
                         </a>

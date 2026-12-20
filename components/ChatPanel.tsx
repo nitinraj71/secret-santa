@@ -133,9 +133,19 @@ export function ChatPanel({
   }
 
   return (
-    <section className="space-y-4 rounded-lg border border-border bg-surface p-6">
+    <section className="santa-card space-y-4 p-6">
       <div>
-        <h2 className="font-display text-2xl font-bold text-text">Anonymous Chat</h2>
+        <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-text">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5 w-5 shrink-0 fill-none stroke-primary"
+            strokeWidth={2}
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Anonymous Chat</span>
+        </h2>
         <p className="text-xs text-text-muted">
           Anonymous chat. Neither of you will see the other&apos;s name.
         </p>
@@ -184,7 +194,7 @@ export function ChatPanel({
         </div>
       )}
 
-      <div className="h-64 space-y-2 overflow-y-auto rounded-md border border-border bg-surface-muted p-3">
+      <div className="h-64 space-y-2 overflow-y-auto rounded-lg border border-border bg-bg p-3">
         {loading ? (
           <p className="text-xs text-text-muted">Loading messages...</p>
         ) : visibleMessages.length === 0 ? (
@@ -192,33 +202,46 @@ export function ChatPanel({
             No messages yet. Start the conversation below!
           </p>
         ) : (
-          visibleMessages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex ${msg.fromMe ? 'justify-end' : 'justify-start'}`}
-            >
+          visibleMessages.map((msg) => {
+            const timeLabel = msg.createdAt
+              ? new Date(msg.createdAt).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })
+              : null;
+            return (
               <div
-                className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${
-                  msg.fromMe
-                    ? 'bg-primary text-primary-contrast'
-                    : 'border border-border bg-surface text-text'
-                }`}
-                style={{ whiteSpace: 'pre-wrap' }}
+                key={msg.id}
+                className={`flex flex-col ${msg.fromMe ? 'items-end' : 'items-start'}`}
               >
-                {msg.body}
+                <div
+                  className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm shadow-xs ${
+                    msg.fromMe
+                      ? 'rounded-br-sm bg-primary text-primary-contrast'
+                      : 'rounded-bl-sm border border-border bg-surface-muted text-text'
+                  }`}
+                  style={{ whiteSpace: 'pre-wrap' }}
+                >
+                  {msg.body}
+                </div>
+                {timeLabel && (
+                  <span className="mt-0.5 px-1 text-[10px] text-text-muted">
+                    {timeLabel}
+                  </span>
+                )}
               </div>
-            </div>
-          ))
+            );
+          })
         )}
         <div ref={listEndRef} />
       </div>
 
       {isDropped ? (
-        <p className="rounded-md border border-border bg-surface-muted px-3 py-2 text-xs text-text-muted">
+        <p className="rounded-lg border border-border bg-surface-muted px-3 py-2 text-xs text-text-muted">
           You&apos;ve left this group.
         </p>
       ) : (
-        <form onSubmit={handleSend} className="space-y-2">
+        <form onSubmit={handleSend} className="sticky bottom-0 space-y-2 bg-surface pt-2">
           <textarea
             rows={2}
             maxLength={500}
@@ -229,14 +252,14 @@ export function ChatPanel({
             }
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-focus-ring"
+            className="santa-input mt-0"
           />
           <div className="flex items-center justify-between">
             <span className="text-xs text-text-muted">{body.length}/500</span>
             <button
               type="submit"
               disabled={sending || cooldown || !body.trim()}
-              className="rounded-md bg-primary px-4 py-1.5 text-xs font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              className="santa-btn-primary px-4 py-1.5 text-xs"
             >
               {sending ? 'Sending...' : 'Send'}
             </button>

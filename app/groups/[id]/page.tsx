@@ -8,7 +8,7 @@ import { client } from '@/lib/amplify-client';
 import { WishlistSection } from '@/components/WishlistSection';
 import { RevealCard } from '@/components/RevealCard';
 import { ChatPanel } from '@/components/ChatPanel';
-import { formatBudget } from '@/lib/format';
+import { formatBudget, formatExchangeDate } from '@/lib/format';
 import type { Schema } from '@/amplify/data/resource';
 
 type Group = Schema['Group']['type'];
@@ -275,7 +275,9 @@ export default function GroupDetailPage() {
               Budget:{' '}
               <span className="font-medium text-text">{formatBudget(group.budget)}</span> &middot;
               Exchange date:{' '}
-              <span className="font-medium text-text">{group.exchangeDate}</span>
+              <span className="font-medium text-text">
+                {formatExchangeDate(group.exchangeDate)}
+              </span>
             </p>
           </div>
           <span className="rounded-full border border-border bg-surface-muted px-3 py-1 text-xs font-semibold uppercase tracking-wide text-text">
@@ -314,10 +316,16 @@ export default function GroupDetailPage() {
         </div>
       )}
 
-      <section className="space-y-3 rounded-lg border border-border bg-surface p-5">
-        <p className="text-sm font-medium text-text">
+      <section className="santa-card space-y-3 p-5">
+        <div
+          className={`rounded-lg border px-3.5 py-2 text-sm font-semibold ${
+            isDrawn
+              ? 'border-success bg-surface-muted text-success'
+              : 'border-accent bg-surface-muted text-accent'
+          }`}
+        >
           {isDrawn ? 'Draw complete' : 'Waiting for the organizer to run the draw'}
-        </p>
+        </div>
 
         {drawSuccess && (
           <div className="rounded-md border border-success bg-surface-muted p-3 text-sm text-success">
@@ -342,9 +350,19 @@ export default function GroupDetailPage() {
         )}
 
         {isOrganizer && isDrawn && giftProgress && (
-          <div className="space-y-2 rounded-md border border-border bg-surface-muted p-4">
+          <div className="space-y-2 rounded-lg border border-border bg-surface-muted p-4">
             <div className="flex items-center justify-between text-xs font-semibold text-text">
-              <span>Organizer Gift Progress (Counts Only)</span>
+              <span className="flex items-center gap-1.5">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4 shrink-0 fill-none stroke-primary"
+                  strokeWidth={2}
+                >
+                  <path d="M12 20V10M18 20V4M6 20v-4" />
+                </svg>
+                <span>Organizer Gift Progress (Counts Only)</span>
+              </span>
               <span>
                 {giftProgress.bought + giftProgress.wrapped + giftProgress.delivered} of{' '}
                 {giftProgress.total} gifts bought
@@ -500,9 +518,19 @@ export default function GroupDetailPage() {
         />
       )}
 
-      <section className="rounded-lg border border-border bg-surface p-6">
-        <h2 className="font-display text-2xl font-bold text-text">
-          Members ({members.length})
+      <section className="santa-card p-6">
+        <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-text">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5 w-5 shrink-0 fill-none stroke-primary"
+            strokeWidth={2}
+          >
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>
+          <span>Members ({members.length})</span>
         </h2>
         <ul className="mt-4 divide-y divide-border/40">
           {members.map((member) => (
@@ -577,10 +605,19 @@ export default function GroupDetailPage() {
       </section>
 
       {isOrganizer && !isDrawn && (
-        <section className="space-y-4 rounded-lg border border-border bg-surface p-6">
+        <section className="santa-card space-y-4 p-6">
           <div>
-            <h2 className="font-display text-2xl font-bold text-text">
-              Exclusions (Organizer Only)
+            <h2 className="flex items-center gap-2 font-display text-2xl font-bold text-text">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="h-5 w-5 shrink-0 fill-none stroke-primary"
+                strokeWidth={2}
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="m4.9 4.9 14.2 14.2" />
+              </svg>
+              <span>Exclusions (Organizer Only)</span>
             </h2>
             <p className="text-sm text-text-muted">
               Add pairs who should not draw each other (e.g., partners or roommates). Only you can
