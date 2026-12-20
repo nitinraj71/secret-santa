@@ -6,10 +6,14 @@ import '@aws-amplify/ui-react/styles.css';
 import Link from 'next/link';
 import outputs from '@/amplify_outputs.json';
 import { FestiveSettings } from '@/components/FestiveSettings';
+import { useFestive } from '@/components/FestiveProvider';
+import { ChristmasTree } from '@/components/effects/ChristmasTree';
 
 Amplify.configure(outputs, { ssr: true });
 
 export function AmplifyProvider({ children }: { children: React.ReactNode }) {
+  const { effectivePrefs } = useFestive();
+
   return (
     <Authenticator>
       {({ signOut, user }) => (
@@ -69,7 +73,9 @@ export function AmplifyProvider({ children }: { children: React.ReactNode }) {
           <footer className="relative z-10 border-t border-border bg-surface">
             <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-text-muted">
               <span>Secret Santa, Sorted &middot; Private gift exchanges</span>
-              <div id="festive-footer-decor" aria-hidden="true" className="flex items-center gap-2" />
+              <div id="festive-footer-decor" aria-hidden="true" className="flex items-center gap-2">
+                {effectivePrefs.trees && <ChristmasTree size="sm" />}
+              </div>
             </div>
           </footer>
 

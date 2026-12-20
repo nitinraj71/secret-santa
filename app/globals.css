@@ -16,6 +16,8 @@
   --focus-ring: #9b1c1c;
   --wire-color: #3f3a34;
   --bulb-glow: 4px;
+  --star-opacity: 0.45;
+  --star-color: #d97706;
 }
 
 [data-theme="black"] {
@@ -33,6 +35,8 @@
   --focus-ring: #fbbf24;
   --wire-color: #52605b;
   --bulb-glow: 10px;
+  --star-opacity: 0.9;
+  --star-color: #fde68a;
 }
 
 [data-theme="white"] {
@@ -50,6 +54,8 @@
   --focus-ring: #b91c1c;
   --wire-color: #475569;
   --bulb-glow: 3px;
+  --star-opacity: 0.18;
+  --star-color: #94a3b8;
 }
 
 @theme inline {
@@ -130,5 +136,60 @@ body {
   .festive-bulb {
     animation: none;
     opacity: 1;
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+.festive-star {
+  animation: star-twinkle 2.4s ease-in-out infinite;
+}
+
+.festive-star:nth-child(5n + 1) {
+  animation-delay: 0s;
+}
+.festive-star:nth-child(5n + 2) {
+  animation-delay: 0.5s;
+}
+.festive-star:nth-child(5n + 3) {
+  animation-delay: 1s;
+}
+.festive-star:nth-child(5n + 4) {
+  animation-delay: 1.5s;
+}
+.festive-star:nth-child(5n + 5) {
+  animation-delay: 2s;
+}
+
+.festive-ornament {
+  animation: star-twinkle 2s ease-in-out infinite;
+}
+
+.festive-ornament:nth-child(3n + 1) {
+  animation-delay: 0.2s;
+}
+.festive-ornament:nth-child(3n + 2) {
+  animation-delay: 0.8s;
+}
+.festive-ornament:nth-child(3n + 3) {
+  animation-delay: 1.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-star,
+  .festive-ornament {
+    animation: none;
+    opacity: 1;
+    transform: none;
   }
 }

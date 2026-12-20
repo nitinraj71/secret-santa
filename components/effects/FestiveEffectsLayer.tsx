@@ -5,16 +5,18 @@ import dynamic from 'next/dynamic';
 import { useFestive } from '@/components/FestiveProvider';
 
 const Snowfall = dynamic(
-  () => import('@/components/effects/Snowfall').then((m) => m.Snowfall),
-  { ssr: false }
+  () => import('@/components/effects/Snowfall').then((m) => m.Snowfall)
 );
 
 const ChristmasLights = dynamic(
   () =>
     import('@/components/effects/ChristmasLights').then(
       (m) => m.ChristmasLights
-    ),
-  { ssr: false }
+    )
+);
+
+const Stars = dynamic(
+  () => import('@/components/effects/Stars').then((m) => m.Stars)
 );
 
 export function FestiveEffectsLayer() {
@@ -31,6 +33,7 @@ export function FestiveEffectsLayer() {
 
   return (
     <>
+      {effectivePrefs.stars && <Stars />}
       {effectivePrefs.snow && <Snowfall />}
       {effectivePrefs.lights && <ChristmasLights />}
     </>

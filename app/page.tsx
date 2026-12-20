@@ -4,11 +4,15 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { client } from '@/lib/amplify-client';
 import { formatBudget } from '@/lib/format';
+import { useFestive } from '@/components/FestiveProvider';
+import { ChristmasTree } from '@/components/effects/ChristmasTree';
+import { TitleStars } from '@/components/effects/Stars';
 import type { Schema } from '@/amplify/data/resource';
 
 type Group = Schema['Group']['type'];
 
 export default function HomePage() {
+  const { effectivePrefs } = useFestive();
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -39,10 +43,23 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="relative space-y-6">
+      {effectivePrefs.trees && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none hidden justify-between opacity-75 sm:flex"
+        >
+          <ChristmasTree size="md" />
+          <ChristmasTree size="md" />
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold text-text">My Groups</h1>
+          <h1 className="flex items-center gap-2 font-display text-3xl font-bold text-text">
+            <span>My Groups</span>
+            {effectivePrefs.stars && <TitleStars />}
+          </h1>
           <p className="text-sm text-text-muted">
             Create a new Secret Santa group or join one with an invite code.
           </p>
@@ -73,6 +90,11 @@ export default function HomePage() {
         <p className="text-sm text-text-muted">Loading your groups...</p>
       ) : groups.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border bg-surface p-8 text-center">
+          {effectivePrefs.trees && (
+            <div className="mb-3 flex justify-center">
+              <ChristmasTree size="lg" />
+            </div>
+          )}
           <h2 className="text-base font-semibold text-text">No groups yet</h2>
           <p className="mt-1 text-sm text-text-muted">
             Start a new Secret Santa exchange or enter an invite code from a friend.
