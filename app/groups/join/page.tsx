@@ -37,10 +37,7 @@ export default function JoinGroupPage() {
   return (
     <div className="mx-auto max-w-lg space-y-6">
       <div>
-        <Link
-          href="/"
-          className="text-sm text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-        >
+        <Link href="/" className="santa-btn-ghost -ml-3">
           &larr; Back to My Groups
         </Link>
         <h1 className="mt-2 font-display text-3xl font-bold text-text">Join a Group</h1>
@@ -49,12 +46,9 @@ export default function JoinGroupPage() {
         </p>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4 rounded-lg border border-border bg-surface p-6"
-      >
+      <form onSubmit={handleSubmit} className="santa-card space-y-4 p-6">
         {error && (
-          <div className="rounded-md border border-danger bg-surface-muted p-3 text-sm text-danger">
+          <div className="rounded-lg border border-danger bg-surface-muted p-3 text-sm text-danger">
             {error}
           </div>
         )}
@@ -70,7 +64,7 @@ export default function JoinGroupPage() {
             placeholder="e.g. X7K9P2"
             value={inviteCode}
             onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 font-mono text-sm uppercase tracking-wider text-text focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-focus-ring"
+            className="santa-input font-mono uppercase tracking-wider"
           />
         </div>
 
@@ -85,15 +79,11 @@ export default function JoinGroupPage() {
             placeholder="e.g. Priya"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-focus-ring"
+            className="santa-input"
           />
         </div>
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-contrast hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
-        >
+        <button type="submit" disabled={submitting} className="santa-btn-primary w-full">
           {submitting ? 'Joining Group...' : 'Join Group'}
         </button>
       </form>

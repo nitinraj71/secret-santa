@@ -23,7 +23,9 @@ export function AmplifyProvider({ children }: { children: React.ReactNode }) {
               <div className="flex flex-wrap items-center gap-3 sm:gap-6">
                 <Link
                   href="/"
-                  className="font-display text-2xl font-bold tracking-wide text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  className={`font-display text-2xl font-bold tracking-wide focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
+                    effectivePrefs.reduceMotion ? 'text-primary' : 'santa-shimmer-text'
+                  }`}
                 >
                   Secret Santa, Sorted
                 </Link>
@@ -58,7 +60,7 @@ export function AmplifyProvider({ children }: { children: React.ReactNode }) {
                 <button
                   type="button"
                   onClick={signOut}
-                  className="rounded-md border border-border bg-surface px-3 py-1.5 font-medium text-text hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                  className="santa-btn-secondary px-3 py-1.5"
                 >
                   Sign out
                 </button>
