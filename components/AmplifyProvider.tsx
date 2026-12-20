@@ -15,7 +15,7 @@ export function AmplifyProvider({ children }: { children: React.ReactNode }) {
       {({ signOut, user }) => (
         <div className="flex min-h-screen flex-col bg-bg text-text">
           <header className="relative z-10 border-b border-border bg-surface">
-            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+            <div className="relative z-20 mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 pt-7 pb-3">
               <div className="flex flex-wrap items-center gap-3 sm:gap-6">
                 <Link
                   href="/"

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useFestive } from '@/components/FestiveProvider';
 
@@ -8,12 +9,30 @@ const Snowfall = dynamic(
   { ssr: false }
 );
 
+const ChristmasLights = dynamic(
+  () =>
+    import('@/components/effects/ChristmasLights').then(
+      (m) => m.ChristmasLights
+    ),
+  { ssr: false }
+);
+
 export function FestiveEffectsLayer() {
   const { effectivePrefs } = useFestive();
+  const [mounted, setMounted] = useState(false);
 
-  if (!effectivePrefs.snow) {
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
     return null;
   }
 
-  return <Snowfall />;
+  return (
+    <>
+      {effectivePrefs.snow && <Snowfall />}
+      {effectivePrefs.lights && <ChristmasLights />}
+    </>
+  );
 }

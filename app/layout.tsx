@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 import { Geist, Geist_Mono, Mountains_of_Christmas } from 'next/font/google';
 import './globals.css';
 import { AmplifyProvider } from '@/components/AmplifyProvider';
@@ -52,7 +53,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       </head>
       <body className="min-h-full flex flex-col bg-bg text-text font-sans">
         <FestiveProvider>
-          <FestiveEffectsLayer />
+          <Suspense fallback={null}>
+            <FestiveEffectsLayer />
+          </Suspense>
           <AmplifyProvider>{children}</AmplifyProvider>
         </FestiveProvider>
       </body>

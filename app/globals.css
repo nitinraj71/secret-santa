@@ -14,6 +14,8 @@
   --success: #166534;
   --danger: #9b1c1c;
   --focus-ring: #9b1c1c;
+  --wire-color: #3f3a34;
+  --bulb-glow: 4px;
 }
 
 [data-theme="black"] {
@@ -29,6 +31,8 @@
   --success: #4ade80;
   --danger: #f87171;
   --focus-ring: #fbbf24;
+  --wire-color: #52605b;
+  --bulb-glow: 10px;
 }
 
 [data-theme="white"] {
@@ -44,6 +48,8 @@
   --success: #15803d;
   --danger: #b91c1c;
   --focus-ring: #b91c1c;
+  --wire-color: #475569;
+  --bulb-glow: 3px;
 }
 
 @theme inline {
@@ -88,5 +94,41 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .animate-reveal-pop {
     animation: none;
+  }
+}
+
+@keyframes bulb-twinkle {
+  0%,
+  100% {
+    opacity: 0.55;
+    filter: drop-shadow(0 0 2px currentColor);
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 var(--bulb-glow, 6px) currentColor);
+  }
+}
+
+.festive-bulb {
+  animation: bulb-twinkle 1.8s ease-in-out infinite;
+}
+
+.festive-bulb:nth-child(4n + 1) {
+  animation-delay: 0s;
+}
+.festive-bulb:nth-child(4n + 2) {
+  animation-delay: 0.45s;
+}
+.festive-bulb:nth-child(4n + 3) {
+  animation-delay: 0.9s;
+}
+.festive-bulb:nth-child(4n + 4) {
+  animation-delay: 1.35s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-bulb {
+    animation: none;
+    opacity: 1;
   }
 }
