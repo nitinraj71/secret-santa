@@ -19,6 +19,10 @@ const Stars = dynamic(
   () => import('@/components/effects/Stars').then((m) => m.Stars)
 );
 
+const SantaFlyby = dynamic(
+  () => import('@/components/effects/SantaFlyby').then((m) => m.SantaFlyby)
+);
+
 export function FestiveEffectsLayer() {
   const { effectivePrefs } = useFestive();
   const [mounted, setMounted] = useState(false);
@@ -36,6 +40,7 @@ export function FestiveEffectsLayer() {
       {effectivePrefs.stars && <Stars />}
       {effectivePrefs.snow && <Snowfall />}
       {effectivePrefs.lights && <ChristmasLights />}
+      {effectivePrefs.flyby && <SantaFlyby />}
     </>
   );
 }

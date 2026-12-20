@@ -242,3 +242,41 @@ body {
     color: var(--primary);
   }
 }
+
+@keyframes santa-fly-ltr {
+  0% {
+    transform: translateX(-220px);
+  }
+  100% {
+    transform: translateX(calc(100vw + 220px));
+  }
+}
+
+@keyframes santa-fly-rtl {
+  0% {
+    transform: translateX(calc(100vw + 220px));
+  }
+  100% {
+    transform: translateX(-220px);
+  }
+}
+
+@keyframes santa-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.santa-bob {
+  animation: santa-bob 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-bob {
+    animation: none;
+  }
+}
