@@ -1,41 +1,52 @@
 # Secret Santa, Sorted
 
-A privacy-first Secret Santa web app built for friends in different cities. Organize a gift exchange with a shared budget and exchange date, set off-limits exclusion pairs, share private wishlists, run a constrained draw, handle late dropouts without revealing other pairings, chat anonymously, and track gift progress.
+A Secret Santa web application for friends in different cities. Organizers can create an exchange with a shared budget and date, invite participants with a code, set off-limits exclusion pairs, run a constrained draw, handle late dropouts without revealing other pairings, and track gift progress. Participants can manage private wishlists, chat anonymously with their Santa and giftee, and use a rule-based gift idea suggester.
 
 ## Features
-- **Groups & Exclusions:** Create an exchange with a budget (`₹`) and date, invite friends with a unique code, and configure bidirectional exclusion pairs (organizer-only).
-- **Private Wishlists:** Members add, edit, and delete gift ideas with optional notes and `https://` links (plus an Amazon search helper). Only a member's assigned Secret Santa can see their wishlist after the draw.
-- **Constrained Derangement Draw:** Randomized backtracking guarantees no self-draws and no excluded pairs, detects impossible setups cleanly, and reveals each assignment only to the Santa.
-- **Dropout Re-draw:** If someone drops out after the draw, the system performs a minimal reassignment, keeps everyone else's match unchanged, and notifies only affected Santas.
-- **Anonymous Santa <-> Giftee Chat:** Real-time two-thread chat (*"Your giftee"* and *"Your Secret Santa"*) with neither side seeing the other's name or ID.
-- **Rule-Based Gift Idea Suggester:** Generates up to 5 budget-fitted gift ideas with Amazon search links from the giftee's wishlist keywords (or general suggestions if their list is empty).
-- **Gift Tracker:** Santas mark progress (*Not started*, *Bought*, *Wrapped*, *Delivered*), and the organizer sees aggregate counts only.
+- **Groups & Exclusions:** Create an exchange with a budget (`₹`) and date, join via invite code, and configure bidirectional exclusion pairs (organizer-only).
+- **Private Wishlists:** Members add, edit, and delete gift ideas with optional notes and `https://` links (plus an Amazon search helper). Only a member's assigned Secret Santa can view their wishlist after the draw via `getGifteeWishlist`.
+- **Constrained Derangement Draw:** Randomized backtracking (`amplify/data/run-draw/draw.ts`) prevents self-draws and excluded pairs, detects impossible configurations, and writes deterministic `${groupId}_${santaId}` assignments.
+- **Dropout Re-draw:** When an active member drops out after the draw (`amplify/data/drop-member/drop.ts`), the system computes a minimal reassignment, leaves unaffected assignments unchanged, and creates in-app notifications only for affected Santas.
+- **Anonymous Santa <-> Giftee Chat:** Two-thread chat (*"Your giftee"* and *"Your Secret Santa"*) with `onCreate` subscriptions and a 5-second visibility-aware polling fallback.
+- **Rule-Based Gift Idea Suggester:** Generates up to 5 budget-fitted ideas with `amazon.in` search links from wishlist keywords (or general budget-band suggestions when no keywords match).
+- **Gift Tracker:** Santas set their gift status (*Not started*, *Bought*, *Wrapped*, *Delivered*), and the organizer sees aggregate counts only.
 
-## Design
-- **Three accessible themes:** `Santa` (warm cream, Christmas red, pine green), `Black` (dark pine with gold/crimson accents), and `White` (snowy ice-blue with crisp slate contrast), selectable via **Festive Settings** with zero-flash persistence.
-- **Optional festive effects:** Toggleable **Snowfall** (Low/Medium/High density), **Lights**, **Trees**, **Stars**, **Santa flyby**, **Santa cursor** (mouse devices only), and **Reveal celebration**, all respecting **Reduce motion** and full keyboard navigation.
+## Tech Stack
 
-## AWS Architecture (Amplify Gen 2, `ap-southeast-2`)
-- **Amazon Cognito:** Email sign-up and sign-in (`defineAuth`).
-- **AWS AppSync & Amazon DynamoDB:** Typed GraphQL API, real-time subscriptions, and storage (`defineData`) with owner-based authorization rules (`identityClaim('sub')`).
-- **AWS Lambda (`defineFunction`):** Server-side business logic for group creation/joining, exclusions, wishlist creation, constrained draw, dropout re-draw, giftee wishlist reveal, rule-based gift idea suggester, anonymous chat delivery, and gift status/progress tracking.
-- **AWS Amplify Hosting:** Frontend and backend deployment via GitHub.
+| Layer | Technology |
+|---|---|
+| **Frontend** | Next.js `16.5.3` (App Router), React `19.3.1`, TypeScript `5.9.3`, Tailwind CSS `4.3.3` |
+| **Auth & Data Client** | `aws-amplify` (`^6.22.3`), `@aws-amplify/ui-react` (`^6.15.8`) |
+| **Backend Framework** | AWS Amplify Gen 2 (`@aws-amplify/backend ^1.25.1`, `defineAuth`, `defineData`, `defineFunction`) |
+| **AWS Services (`ap-southeast-2`)** | Amazon Cognito, AWS AppSync, Amazon DynamoDB, AWS Lambda, Amazon CloudWatch |
 
-> **Note on Gift Idea Suggester:** Amazon Bedrock model quotas are `0` on this AWS account, so the gift idea suggester is implemented as a deterministic rule-based engine in Lambda and structured to be Bedrock-ready if quotas are enabled later.
+## Hosting & Deployment
+AWS Amplify Gen 2 backend (Cognito, AppSync, DynamoDB, Lambda). Amplify Hosting was not used. The frontend runs locally via `npm run dev` against the deployed backend.
 
-## Privacy & Security Model
-- **App-level privacy:** Assignments (`${groupId}_${santaId}`) are readable **only** by the Santa (`ownerDefinedIn('santaId').identityClaim('sub').to(['read'])`). Even the group organizer cannot read anyone else's assignment or wishlist.
-- **No pairings in logs:** Backend Lambdas log only `groupId` and integer counts—never `santaId`, `gifteeId`, member names, wishlist items, or chat message bodies.
-- **Anonymous chat storage:** Every message is stored as two separate owner-scoped `ChatMessage` rows (one for sender, one for recipient) with no other party's ID or name on any row.
-- *(Note: Privacy guarantees are enforced at the application and AppSync/DynamoDB authorization layer.)*
+- Live URL: `<LIVE_URL_PLACEHOLDER>`
 
-## Running Locally
+## Privacy Model
+- **App-level privacy:** `Assignment` records (`${groupId}_${santaId}`) are owner-read-only (`ownerDefinedIn('santaId').identityClaim('sub').to(['read'])`). The group organizer cannot read anyone else's assignment or wishlist through the app.
+- **Wishlist isolation:** `WishlistItem` records are owner-only on the client; a Santa reads their giftee's items only through the `getGifteeWishlist` and `suggestGifts` Lambdas after verifying their `Assignment`.
+- **Anonymous chat storage:** Every message is written as two separate owner-scoped `ChatMessage` rows (`fromMe: true` for sender, `fromMe: false` for recipient) with no other party's ID or name on any row.
+- **Minimal logging:** Lambda `console.log` / `console.error` calls log only `groupId` and integer counts—never pairings, `santaId`, `gifteeId`, member names, wishlist items, or message text.
+- **Caveat:** This is app-level privacy only; an AWS account admin with Console/IAM access can still read DynamoDB tables directly.
 
+## Notes
+- **Rule-Based Gift Idea Suggester:** Amazon Bedrock model quotas are `0` on this AWS account, so the gift idea suggester is implemented as a deterministic rule-based engine (`amplify/data/suggest-gifts/ideas.ts`) with no Bedrock SDK, IAM policy, or calls. It is structured so an external provider could be added behind a config flag later.
+
+## Run Locally
+
+### Prerequisites
+- **Node.js 22** (the version this project was built and tested on)
+- An AWS CLI profile (`santa`) bootstrapped for Amplify Gen 2 in **`ap-southeast-2`**
+
+### Steps
 1. **Install dependencies:**
    ```bash
    npm install
    ```
-2. **Start the Amplify Gen 2 sandbox** (deploys backend resources to `ap-southeast-2` and generates `amplify_outputs.json`):
+2. **Start the Amplify Gen 2 sandbox** (deploys the backend to `ap-southeast-2` and generates `amplify_outputs.json`, which is gitignored):
    ```bash
    npx ampx sandbox --profile santa
    ```
@@ -44,3 +55,15 @@ A privacy-first Secret Santa web app built for friends in different cities. Orga
    npm run dev
    ```
 4. Open [http://localhost:3000](http://localhost:3000).
+
+## Design
+- **Three themes:** `Santa` (cream surfaces, Christmas red, pine green), `Black` (near-black with gold and crimson accents), and `White` (snowy ice-blue), persisted to `localStorage` (`santa-prefs`) with an inline pre-paint script to prevent theme flash.
+- **Optional festive effects:** Toggleable **Snowfall** (Low/Medium/High density), **Lights**, **Trees**, **Stars**, **Santa flyby**, **Santa cursor** (mouse devices only), and **Reveal celebration** (`ConfettiBurst`), all respecting **Reduce motion** and full keyboard navigation in **Festive Settings**.
+
+## Project Structure
+- `app/` — Next.js App Router pages (`page.tsx`, `layout.tsx`, `groups/new/`, `groups/join/`, `groups/[id]/`)
+- `components/` — UI components (`AmplifyProvider`, `FestiveProvider`, `FestiveSettings`, `WishlistSection`, `RevealCard`, `ChatPanel`) and `components/effects/` (`Snowfall`, `ChristmasLights`, `ChristmasTree`, `Stars`, `SantaFlyby`, `ConfettiBurst`, `FestiveEffectsLayer`)
+- `lib/` — Typed Amplify client (`amplify-client.ts`), formatting (`format.ts`), and URL validation (`link-utils.ts`)
+- `amplify/` — Amplify Gen 2 backend (`auth/resource.ts`, `data/resource.ts`, and Lambda functions under `data/*/`)
+- `docs/` — Project context (`PROJECT_CONTEXT.md`)
+- `scripts/` — Build helper (`write-outputs.mjs`)
