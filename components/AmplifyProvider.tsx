@@ -5,38 +5,33 @@ import { Authenticator } from '@aws-amplify/ui-react';
 import '@aws-amplify/ui-react/styles.css';
 import Link from 'next/link';
 import outputs from '@/amplify_outputs.json';
-import { useFestive, type ThemeName } from '@/components/FestiveProvider';
+import { FestiveSettings } from '@/components/FestiveSettings';
 
 Amplify.configure(outputs, { ssr: true });
 
-const THEME_OPTIONS: { id: ThemeName; label: string }[] = [
-  { id: 'santa', label: 'Santa' },
-  { id: 'black', label: 'Black' },
-  { id: 'white', label: 'White' },
-];
-
 export function AmplifyProvider({ children }: { children: React.ReactNode }) {
-  const { prefs, setTheme } = useFestive();
-
   return (
     <Authenticator>
       {({ signOut, user }) => (
-        <div className="min-h-screen bg-bg text-text">
+        <div className="flex min-h-screen flex-col bg-bg text-text">
           <header className="border-b border-border bg-surface">
-            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-              <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-3 sm:gap-6">
                 <Link
                   href="/"
                   className="font-display text-2xl font-bold tracking-wide text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                 >
                   Secret Santa, Sorted
                 </Link>
-                <nav className="flex items-center gap-4 text-sm font-medium text-text-muted">
+                <nav
+                  aria-label="Primary navigation"
+                  className="flex flex-wrap items-center gap-3 text-sm font-medium text-text-muted sm:gap-4"
+                >
                   <Link
                     href="/"
                     className="hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
-                    My Groups
+                    Home
                   </Link>
                   <Link
                     href="/groups/new"
@@ -48,27 +43,11 @@ export function AmplifyProvider({ children }: { children: React.ReactNode }) {
                     href="/groups/join"
                     className="hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
                   >
-                    Join Group
+                    Join with Code
                   </Link>
                 </nav>
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-sm">
-                <div className="flex items-center gap-1 rounded-md border border-border bg-surface-muted p-0.5 text-xs">
-                  {THEME_OPTIONS.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setTheme(t.id)}
-                      className={`rounded px-2 py-1 font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${
-                        prefs.theme === t.id
-                          ? 'bg-primary text-primary-contrast'
-                          : 'text-text-muted hover:text-text'
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
+              <div className="flex items-center gap-3 text-sm">
                 <span className="hidden text-text-muted sm:inline">
                   {user?.signInDetails?.loginId ?? user?.username}
                 </span>
@@ -82,7 +61,17 @@ export function AmplifyProvider({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           </header>
-          <main className="mx-auto max-w-4xl px-4 py-8">{children}</main>
+
+          <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
+
+          <footer className="border-t border-border bg-surface">
+            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-text-muted">
+              <span>Secret Santa, Sorted &middot; Private gift exchanges</span>
+              <div id="festive-footer-decor" aria-hidden="true" className="flex items-center gap-2" />
+            </div>
+          </footer>
+
+          <FestiveSettings />
         </div>
       )}
     </Authenticator>

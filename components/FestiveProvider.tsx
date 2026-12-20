@@ -1,13 +1,15 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 export type ThemeName = 'santa' | 'black' | 'white';
+export type SnowDensity = 'low' | 'medium' | 'high';
 
 export interface FestivePrefs {
+  version: 1;
   theme: ThemeName;
   snow: boolean;
-  snowDensity: number;
+  snowDensity: SnowDensity;
   lights: boolean;
   trees: boolean;
   stars: boolean;
@@ -17,11 +19,13 @@ export interface FestivePrefs {
 }
 
 const STORAGE_KEY = 'santa-prefs';
+const PREFS_VERSION = 1;
 
-const DEFAULT_PREFS: FestivePrefs = {
+const SSR_DEFAULT_PREFS: FestivePrefs = {
+  version: PREFS_VERSION,
   theme: 'santa',
   snow: true,
-  snowDensity: 35,
+  snowDensity: 'low',
   lights: true,
   trees: true,
   stars: false,
@@ -32,8 +36,10 @@ const DEFAULT_PREFS: FestivePrefs = {
 
 interface FestiveContextValue {
   prefs: FestivePrefs;
+  effectivePrefs: FestivePrefs;
   setPrefs: React.Dispatch<React.SetStateAction<FestivePrefs>>;
   setTheme: (theme: ThemeName) => void;
+  resetPrefs: () => void;
 }
 
 const FestiveContext = createContext<FestiveContextValue | null>(null);
@@ -42,57 +48,72 @@ function isValidTheme(val: unknown): val is ThemeName {
   return val === 'santa' || val === 'black' || val === 'white';
 }
 
+function isValidDensity(val: unknown): val is SnowDensity {
+  return val === 'low' || val === 'medium' || val === 'high';
+}
+
+function getSystemDefaults(): FestivePrefs {
+  const systemDark =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const systemReduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const theme: ThemeName = systemDark ? 'black' : 'santa';
+  return {
+    version: PREFS_VERSION,
+    theme,
+    snow: !systemReduced,
+    snowDensity: 'low',
+    lights: !systemReduced,
+    trees: !systemReduced,
+    stars: systemReduced ? false : theme === 'black',
+    flyby: false,
+    cursor: false,
+    reduceMotion: systemReduced,
+  };
+}
+
+function parseStoredPrefs(raw: string, fallback: FestivePrefs): FestivePrefs {
+  const parsed = JSON.parse(raw) as Record<string, unknown>;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return fallback;
+  }
+  return {
+    version: PREFS_VERSION,
+    theme: isValidTheme(parsed.theme) ? parsed.theme : fallback.theme,
+    snow: typeof parsed.snow === 'boolean' ? parsed.snow : fallback.snow,
+    snowDensity: isValidDensity(parsed.snowDensity)
+      ? parsed.snowDensity
+      : fallback.snowDensity,
+    lights: typeof parsed.lights === 'boolean' ? parsed.lights : fallback.lights,
+    trees: typeof parsed.trees === 'boolean' ? parsed.trees : fallback.trees,
+    stars: typeof parsed.stars === 'boolean' ? parsed.stars : fallback.stars,
+    flyby: typeof parsed.flyby === 'boolean' ? parsed.flyby : fallback.flyby,
+    cursor: typeof parsed.cursor === 'boolean' ? parsed.cursor : fallback.cursor,
+    reduceMotion:
+      typeof parsed.reduceMotion === 'boolean'
+        ? parsed.reduceMotion
+        : fallback.reduceMotion,
+  };
+}
+
 export function FestiveProvider({ children }: { children: React.ReactNode }) {
-  const [prefs, setPrefs] = useState<FestivePrefs>(DEFAULT_PREFS);
+  const [prefs, setPrefs] = useState<FestivePrefs>(SSR_DEFAULT_PREFS);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const systemDark =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const systemReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const initialTheme: ThemeName = systemDark ? 'black' : 'santa';
-    let next: FestivePrefs = {
-      ...DEFAULT_PREFS,
-      theme: initialTheme,
-      stars: initialTheme === 'black',
-      reduceMotion: systemReduced,
-      snow: !systemReduced,
-      lights: !systemReduced,
-      trees: !systemReduced,
-    };
+    const defaults = getSystemDefaults();
+    let next = defaults;
 
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as Partial<FestivePrefs>;
-        if (parsed && typeof parsed === 'object') {
-          next = {
-            theme: isValidTheme(parsed.theme) ? parsed.theme : next.theme,
-            snow: typeof parsed.snow === 'boolean' ? parsed.snow : next.snow,
-            snowDensity:
-              typeof parsed.snowDensity === 'number' &&
-              parsed.snowDensity >= 10 &&
-              parsed.snowDensity <= 100
-                ? parsed.snowDensity
-                : next.snowDensity,
-            lights: typeof parsed.lights === 'boolean' ? parsed.lights : next.lights,
-            trees: typeof parsed.trees === 'boolean' ? parsed.trees : next.trees,
-            stars: typeof parsed.stars === 'boolean' ? parsed.stars : next.stars,
-            flyby: typeof parsed.flyby === 'boolean' ? parsed.flyby : next.flyby,
-            cursor: typeof parsed.cursor === 'boolean' ? parsed.cursor : next.cursor,
-            reduceMotion:
-              typeof parsed.reduceMotion === 'boolean'
-                ? parsed.reduceMotion
-                : next.reduceMotion,
-          };
-        }
+        next = parseStoredPrefs(raw, defaults);
       }
     } catch {
-      // Ignore storage errors and keep defaults.
+      // Ignore storage errors and keep session defaults.
     }
 
     setPrefs(next);
@@ -110,16 +131,36 @@ export function FestiveProvider({ children }: { children: React.ReactNode }) {
     }
   }, [prefs, hydrated]);
 
-  function setTheme(theme: ThemeName) {
+  const setTheme = useCallback((theme: ThemeName) => {
     setPrefs((prev) => ({
       ...prev,
       theme,
       stars: theme === 'black' ? true : prev.stars,
     }));
-  }
+  }, []);
+
+  const resetPrefs = useCallback(() => {
+    const defaults = getSystemDefaults();
+    setPrefs(defaults);
+  }, []);
+
+  const effectivePrefs = useMemo<FestivePrefs>(() => {
+    if (!prefs.reduceMotion) return prefs;
+    return {
+      ...prefs,
+      snow: false,
+      lights: false,
+      trees: false,
+      stars: false,
+      flyby: false,
+      cursor: false,
+    };
+  }, [prefs]);
 
   return (
-    <FestiveContext.Provider value={{ prefs, setPrefs, setTheme }}>
+    <FestiveContext.Provider
+      value={{ prefs, effectivePrefs, setPrefs, setTheme, resetPrefs }}
+    >
       {children}
     </FestiveContext.Provider>
   );
