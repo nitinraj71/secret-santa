@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Mountains_of_Christmas } from 'next/font/google';
 import './globals.css';
 import { AmplifyProvider } from '@/components/AmplifyProvider';
 import { FestiveProvider } from '@/components/FestiveProvider';
+import { FestiveEffectsLayer } from '@/components/effects/FestiveEffectsLayer';
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       </head>
       <body className="min-h-full flex flex-col bg-bg text-text font-sans">
         <FestiveProvider>
+          <FestiveEffectsLayer />
           <AmplifyProvider>{children}</AmplifyProvider>
         </FestiveProvider>
       </body>

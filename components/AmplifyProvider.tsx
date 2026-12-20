@@ -14,7 +14,7 @@ export function AmplifyProvider({ children }: { children: React.ReactNode }) {
     <Authenticator>
       {({ signOut, user }) => (
         <div className="flex min-h-screen flex-col bg-bg text-text">
-          <header className="border-b border-border bg-surface">
+          <header className="relative z-10 border-b border-border bg-surface">
             <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3">
               <div className="flex flex-wrap items-center gap-3 sm:gap-6">
                 <Link
@@ -62,9 +62,11 @@ export function AmplifyProvider({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
+          <main className="relative z-10 mx-auto w-full max-w-4xl flex-1 px-4 py-8">
+            {children}
+          </main>
 
-          <footer className="border-t border-border bg-surface">
+          <footer className="relative z-10 border-t border-border bg-surface">
             <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-text-muted">
               <span>Secret Santa, Sorted &middot; Private gift exchanges</span>
               <div id="festive-footer-decor" aria-hidden="true" className="flex items-center gap-2" />
