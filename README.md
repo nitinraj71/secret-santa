@@ -11,6 +11,10 @@ A privacy-first Secret Santa web app built for friends in different cities. Orga
 - **Rule-Based Gift Idea Suggester:** Generates up to 5 budget-fitted gift ideas with Amazon search links from the giftee's wishlist keywords (or general suggestions if their list is empty).
 - **Gift Tracker:** Santas mark progress (*Not started*, *Bought*, *Wrapped*, *Delivered*), and the organizer sees aggregate counts only.
 
+## Design
+- **Three accessible themes:** `Santa` (warm cream, Christmas red, pine green), `Black` (dark pine with gold/crimson accents), and `White` (snowy ice-blue with crisp slate contrast), selectable via **Festive Settings** with zero-flash persistence.
+- **Optional festive effects:** Toggleable **Snowfall** (Low/Medium/High density), **Lights**, **Trees**, **Stars**, **Santa flyby**, **Santa cursor** (mouse devices only), and **Reveal celebration**, all respecting **Reduce motion** and full keyboard navigation.
+
 ## AWS Architecture (Amplify Gen 2, `ap-southeast-2`)
 - **Amazon Cognito:** Email sign-up and sign-in (`defineAuth`).
 - **AWS AppSync & Amazon DynamoDB:** Typed GraphQL API, real-time subscriptions, and storage (`defineData`) with owner-based authorization rules (`identityClaim('sub')`).

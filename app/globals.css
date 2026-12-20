@@ -49,7 +49,7 @@
   --primary: #b91c1c;
   --primary-contrast: #ffffff;
   --accent: #0369a1;
-  --success: #15803d;
+  --success: #166534;
   --danger: #b91c1c;
   --focus-ring: #b91c1c;
   --wire-color: #475569;
@@ -199,13 +199,13 @@ body {
     @apply rounded-xl border border-border bg-surface p-5 shadow-sm;
   }
   .santa-btn-primary {
-    @apply inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-contrast transition hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring;
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-contrast transition hover:opacity-90 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring;
   }
   .santa-btn-secondary {
-    @apply inline-flex items-center justify-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text transition hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring;
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text transition hover:bg-surface-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring;
   }
   .santa-btn-ghost {
-    @apply inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-sm font-medium text-text-muted transition hover:bg-surface-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring;
+    @apply inline-flex min-h-[44px] items-center justify-center rounded-lg px-3 py-1.5 text-sm font-medium text-text-muted transition hover:bg-surface-muted hover:text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring;
   }
   .santa-input {
     @apply mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text focus:border-primary focus:outline-none focus-visible:outline-2 focus-visible:outline-focus-ring;

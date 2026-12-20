@@ -73,7 +73,7 @@ export function AmplifyProvider({ children }: { children: React.ReactNode }) {
           </main>
 
           <footer className="relative z-10 border-t border-border bg-surface">
-            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-text-muted">
+            <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 pt-4 pb-20 text-xs text-text-muted sm:py-4">
               <span>Secret Santa, Sorted &middot; Private gift exchanges</span>
               <div id="festive-footer-decor" aria-hidden="true" className="flex items-center gap-2">
                 {effectivePrefs.trees && <ChristmasTree size="sm" />}

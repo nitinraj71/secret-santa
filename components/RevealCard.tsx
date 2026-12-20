@@ -207,7 +207,7 @@ export function RevealCard({
       <ConfettiBurst burstKey={burstKey} particleCount={burstCount} />
 
       <div className="rounded-xl border border-border bg-surface-muted p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+        <p className="text-xs font-semibold uppercase tracking-wide text-accent">
           Your Secret Santa Assignment
         </p>
 
@@ -251,7 +251,7 @@ export function RevealCard({
               <button
                 type="button"
                 onClick={handleReplayReveal}
-                className="text-xs font-medium text-primary underline hover:opacity-80 focus-visible:outline-2 focus-visible:outline-focus-ring"
+                className="text-xs font-medium text-accent underline hover:opacity-80 focus-visible:outline-2 focus-visible:outline-focus-ring"
               >
                 Replay reveal
               </button>

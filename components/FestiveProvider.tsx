@@ -122,16 +122,31 @@ export function FestiveProvider({ children }: { children: React.ReactNode }) {
     setHydrated(true);
   }, []);
 
+  const effectivePrefs = useMemo<FestivePrefs>(() => {
+    if (!prefs.reduceMotion) return prefs;
+    return {
+      ...prefs,
+      snow: false,
+      lights: false,
+      trees: false,
+      stars: false,
+      flyby: false,
+      cursor: false,
+    };
+  }, [prefs]);
+
   useEffect(() => {
     if (!hydrated) return;
     document.documentElement.dataset.theme = prefs.theme;
-    document.documentElement.dataset.santaCursor = prefs.cursor ? 'true' : 'false';
+    document.documentElement.dataset.santaCursor = effectivePrefs.cursor
+      ? 'true'
+      : 'false';
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
     } catch {
       // Ignore storage write errors.
     }
-  }, [prefs, hydrated]);
+  }, [prefs, effectivePrefs.cursor, hydrated]);
 
   const setTheme = useCallback((theme: ThemeName) => {
     setPrefs((prev) => ({
@@ -145,18 +160,6 @@ export function FestiveProvider({ children }: { children: React.ReactNode }) {
     const defaults = getSystemDefaults();
     setPrefs(defaults);
   }, []);
-
-  const effectivePrefs = useMemo<FestivePrefs>(() => {
-    if (!prefs.reduceMotion) return prefs;
-    return {
-      ...prefs,
-      snow: false,
-      lights: false,
-      trees: false,
-      stars: false,
-      flyby: false,
-    };
-  }, [prefs]);
 
   return (
     <FestiveContext.Provider

@@ -153,7 +153,7 @@ export function FestiveSettings() {
           bottom: 'max(1rem, env(safe-area-inset-bottom))',
           right: 'max(1rem, env(safe-area-inset-right))',
         }}
-        className="fixed z-40 inline-flex items-center gap-2 rounded-full border border-border bg-primary px-4 py-2.5 text-xs font-semibold text-primary-contrast shadow-lg transition hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+        className="fixed z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-border bg-primary px-4 py-2.5 text-xs font-semibold text-primary-contrast shadow-lg transition hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
       >
         <svg
           aria-hidden="true"
@@ -286,7 +286,8 @@ export function FestiveSettings() {
               />
               <SwitchRow
                 label="Santa cursor"
-                checked={prefs.cursor}
+                checked={effectivePrefs.cursor}
+                disabled={prefs.reduceMotion}
                 onToggle={() => togglePref('cursor')}
                 note="Only on devices with a mouse."
               />
